@@ -727,9 +727,11 @@
       const STORAGE_KEYS = {
         PROFILE: "xaverius1_k8_profile_v1",
         LOCAL_HOF: "xaverius1_k8_hof_local_v1",
-        RECENT_PREFIX: "xaverius1_k8_recent_q_v1_"
+        RECENT_PREFIX: "xaverius1_k8_recent_q_v1_",
+        EXPERT_STATS_PREFIX: "xaverius1_k8_expert_stats_v1_"
       };
 
+      // 10 Mata Pelajaran sesuai urutan baku
       const SUBJECT_LIST = [
         { code: "AGAMA8", label: "Pendidikan Agama Katolik dan Budi Pekerti" },
         { code: "BINDO8", label: "Bahasa Indonesia" },
@@ -748,126 +750,629 @@
         SUBJECT_MAP[SUBJECT_LIST[i].code] = SUBJECT_LIST[i];
       }
 
+      // 100 Bank Soal (10 soal per mata pelajaran x 10 mata pelajaran = 100 soal)
+      // Tiap mata pelajaran memiliki 5 soal tingkat dasar/menengah ("basic") dan 5 soal tingkat sulit/analisis ("expert")
+      // Opsi jawaban disusun dengan panjang dan struktur kalimat yang seimbang
       const SOURCE_BANKS = {
         AGAMA8: [
-          ["AG8-01", "Panggilan dan Tanggapan Iman", "Dalam iman Katolik, panggilan Allah kepada manusia selalu menuntut ...", ["Tanggapan iman yang bebas dan bertanggung jawab", "Keterpaksaan karena takut hukuman semata", "Keuntungan materi duniawi saja", "Sikap menutup diri dari sesama"], 0, "Allah memanggil manusia dan mengharapkan tanggapan bebas serta penuh tanggung jawab."],
-          ["AG8-02", "Kitab Suci Perjanjian Lama", "Tokoh Perjanjian Lama yang dipanggil Allah untuk meninggalkan tanah airnya menuju negeri yang dijanjikan adalah ...", ["Abraham", "Yohanes Pembaptis", "Petrus", "Timotius"], 0, "Abraham menanggapi panggilan Allah dengan penuh iman dan berangkat ke negeri yang dijanjikan."],
-          ["AG8-03", "Karya Keselamatan Allah", "Puncak pewahyuan dan karya keselamatan Allah bagi umat manusia terwujud dalam diri ...", ["Yesus Kristus", "Nabi Elia", "Raja Salomo", "Yudas Iskariot"], 0, "Yesus Kristus adalah wahyu tertinggi dan kepenuhan keselamatan dari Allah."],
-          ["AG8-04", "Hidup dalam Roh Kudus", "Buah Roh yang membantu siswa bersikap rukun dan saling mengampuni di sekolah antara lain ...", ["Kasih, sukacita, damai sejahtera, dan kesabaran", "Iri hati, amarah, dan dendam", "Sombong, egois, dan keras kepala", "Malas, curang, dan tidak peduli"], 0, "Kasih, sukacita, damai sejahtera, dan kesabaran adalah buah Roh Kudus (Gal. 5:22-23)."],
-          ["AG8-05", "Gereja sebagai Umat Allah", "Gereja dipahami bukan sekadar gedung, melainkan ...", ["Persekutuan umat beriman yang dipanggil dan dihimpun oleh Allah", "Organisasi politik untuk mencari kekuasaan", "Kelompok eksklusif yang menjauhi masyarakat", "Tempat berkumpul saat hari raya saja"], 0, "Gereja adalah persekutuan Umat Allah yang hidup dan berkarya di tengah dunia."],
-          ["AG8-06", "Sakramen dalam Gereja", "Sakramen yang menjadi pintu masuk ke dalam kehidupan Gereja dan menyucikan dari dosa asal adalah ...", ["Sakramen Baptis", "Sakramen Krisma", "Sakramen Tobat", "Sakramen Imamat"], 0, "Sakramen Baptis melahirkan kembali dalam Kristus dan menjadi pintu sakramen lainnya."],
-          ["AG8-07", "Sakramen Ekaristi", "Dalam perayaan Ekaristi, umat Katolik mengenang sengsara, wafat, dan kebangkitan Kristus serta menyambut ...", ["Tubuh dan Darah Kristus dalam rupa roti dan anggur", "Persembahan uang semata", "Aturan adat setempat", "Pesan hiburan belaka"], 0, "Ekaristi adalah kenangan akan misteri Paskah Kristus dan santapan rohani umat."],
-          ["AG8-08", "Hati Nurani", "Suara batin yang membantu manusia menilai baik dan buruk suatu tindakan sebelum atau sesudah dilakukan disebut ...", ["Hati nurani", "Keinginan sesaat", "Tekanan kelompok", "Kebiasaan latah"], 0, "Hati nurani menuntun manusia memilih yang baik dan menghindari yang jahat."],
-          ["AG8-09", "Martabat Luhur Manusia", "Manusia memiliki martabat luhur karena diciptakan sebagai ...", ["Citra Allah (Imago Dei)", "Penguasa sewenang-wenang atas sesama", "Makhluk tanpa akal budi", "Bagian dari benda mati"], 0, "Manusia diciptakan menurut gambar dan rupa Allah sehingga bernilai luhur."],
-          ["AG8-10", "Pelayanan dan Kasih Sesama", "Sikap siswa SMP Xaverius 1 Jambi yang mencerminkan murid Kristus dalam keseharian adalah ...", ["Menolong teman yang kesulitan, berlaku jujur, dan menghormati sesama", "Mengejek teman yang berbeda latar belakang", "Menyontek saat ulangan berlangsung", "Mengabaikan tugas piket kelas"], 0, "Kasih kepada Allah tampak nyata melalui kejujuran, kepedulian, dan pelayanan kepada sesama."]
+          ["AG8-01", "Panggilan dan Tanggapan Iman", "basic", "Dalam iman Katolik, panggilan Allah kepada manusia selalu menuntut ...", [
+            "Tanggapan iman yang bebas dan penuh tanggung jawab",
+            "Keterpaksaan batin akibat rasa takut akan hukuman",
+            "Perhitungan untung rugi materi dalam kehidupan",
+            "Sikap menutup diri dari pergaulan dan sesama"
+          ], 0, "Allah memanggil manusia dan mengharapkan tanggapan bebas serta penuh tanggung jawab."],
+          ["AG8-02", "Kitab Suci Perjanjian Lama", "basic", "Tokoh Perjanjian Lama yang dipanggil Allah untuk meninggalkan tanah airnya menuju negeri yang dijanjikan adalah ...", [
+            "Abraham yang berangkat dengan iman",
+            "Yohanes Pembaptis yang mewartakan pertobatan",
+            "Petrus yang menjadi rasul utama",
+            "Timotius yang mendampingi pelayanan"
+          ], 0, "Abraham menanggapi panggilan Allah dengan penuh iman dan berangkat ke negeri yang dijanjikan."],
+          ["AG8-03", "Karya Keselamatan Allah", "basic", "Puncak pewahyuan dan karya keselamatan Allah bagi umat manusia terwujud dalam diri ...", [
+            "Yesus Kristus sebagai Putera Allah",
+            "Nabi Elia yang memperjuangkan iman",
+            "Raja Salomo yang dikenal bijaksana",
+            "Yudas Iskariot yang mengkhianati"
+          ], 0, "Yesus Kristus adalah wahyu tertinggi dan kepenuhan keselamatan dari Allah."],
+          ["AG8-04", "Hidup dalam Roh Kudus", "basic", "Buah Roh yang membantu siswa bersikap rukun dan saling mengampuni di sekolah antara lain ...", [
+            "Kasih, sukacita, damai sejahtera, dan kesabaran",
+            "Iri hati, amarah, kebencian, dan dendam",
+            "Kesombongan, keegoisan, dan keras kepala",
+            "Kemalasan, kecurangan, dan sikap acuh"
+          ], 0, "Kasih, sukacita, damai sejahtera, dan kesabaran adalah buah Roh Kudus (Gal. 5:22-23)."],
+          ["AG8-05", "Gereja sebagai Umat Allah", "basic", "Gereja dipahami bukan sekadar gedung, melainkan ...", [
+            "Persekutuan umat beriman yang dihimpun Allah",
+            "Lembaga politik untuk mengatur kekuasaan",
+            "Komunitas tertutup yang menjauhi warga",
+            "Tempat berkumpul khusus saat hari besar"
+          ], 0, "Gereja adalah persekutuan Umat Allah yang hidup dan berkarya di tengah dunia."],
+          ["AG8-06", "Sakramen dalam Gereja", "expert", "Mengapa Sakramen Baptis disebut sebagai pintu masuk sakramen-sakramen lain dalam kehidupan Gereja Katolik?", [
+            "Karena menyucikan dari dosa asal serta melahirkan kembali menjadi anggota Gereja",
+            "Karena menghapus seluruh kewajiban moral umat selama hidup di dunia",
+            "Karena menggantikan fungsi doa pribadi dan pembacaan Kitab Suci",
+            "Karena hanya diberikan kepada orang dewasa setelah memahami teologi"
+          ], 0, "Baptis memeteraikan kelahiran baru dalam Kristus dan membuka jalan bagi penerimaan sakramen lainnya."],
+          ["AG8-07", "Sakramen Ekaristi", "expert", "Dalam perayaan Ekaristi, makna menyambut Tubuh dan Darah Kristus bagi kehidupan sehari-hari siswa adalah ...", [
+            "Menghadirkan semangat pengorbanan dan kasih Kristus dalam relasi nyata",
+            "Menjadikan ritual mingguan sebagai pengganti sikap hormat kepada guru",
+            "Menunjukkan keunggulan rohani dibandingkan teman yang berbeda keyakinan",
+            "Melepaskan diri dari tanggung jawab belajar dan menolong sesama"
+          ], 0, "Ekaristi menguatkan persatuan dengan Kristus dan mengutus umat untuk mengasihi sesama."],
+          ["AG8-08", "Hati Nurani", "expert", "Ketika hati nurani seseorang mengalami kebimbangan karena pengaruh lingkungan sekitar, langkah pembinaan yang tepat adalah ...", [
+            "Mendalami terang kebenaran, berdoa, dan mencari pertimbangan yang sehat",
+            "Mengikuti tekanan mayoritas teman agar tidak dikucilkan",
+            "Mengabaikan suara batin demi tercapainya target pribadi",
+            "Menyalahkan keadaan tanpa mau mengevaluasi niat tindakan"
+          ], 0, "Hati nurani perlu dibina terus-menerus melalui kebenaran, refleksi, dan kehendak baik."],
+          ["AG8-09", "Martabat Luhur Manusia", "expert", "Konsekuensi paling mendasar dari keyakinan bahwa manusia diciptakan sebagai Citra Allah dalam pergaulan di sekolah adalah ...", [
+            "Menghargai martabat setiap pribadi tanpa merendahkan atau menindas",
+            "Menuntut perlakuan istimewa karena merasa paling berakal budi",
+            "Membatasi persahabatan hanya pada kelompok dengan kemampuan serupa",
+            "Mengukur nilai seseorang semata-mata dari prestasi akademik"
+          ], 0, "Martabat sebagai Citra Allah menuntut penghargaan yang setara terhadap setiap manusia."],
+          ["AG8-10", "Pelayanan dan Kasih Sesama", "expert", "Seorang siswa melihat teman sekelasnya kesulitan mengikuti pelajaran karena sakit cukup lama. Tindakan yang paling mencerminkan iman yang hidup adalah ...", [
+            "Membantu menjelaskan materi secara sabar dan mengajak teman lain mendukung",
+            "Menyelesaikan seluruh tugas teman tersebut agar cepat selesai tanpa belajar",
+            "Menjadikan ketertinggalan teman itu sebagai bahan candaan di kelas",
+            "Menunggu perintah wali kelas sebelum menawarkan bantuan apa pun"
+          ], 0, "Iman yang hidup tampak melalui kepedulian nyata yang membantu sesama bertumbuh."]
         ],
         BINDO8: [
-          ["BI8-01", "Teks Laporan Hasil Observasi", "Ciri utama bahasa dalam teks laporan hasil observasi adalah ...", ["Bersifat objektif, faktual, dan menggunakan istilah keilmuan yang jelas", "Penuh majas hiperbola dan opini pribadi yang emosional", "Berbentuk dialog antar-tokoh drama", "Menggunakan bahasa gaul tidak baku"], 0, "Teks laporan hasil observasi menyajikan informasi berdasarkan fakta pengamatan secara objektif."],
-          ["BI8-02", "Kalimat Fakta dan Opini", "Kalimat berikut yang termasuk kalimat fakta adalah ...", ["SMP Xaverius 1 Jambi terletak di Kota Jambi, Provinsi Jambi.", "Suasana belajar di sekolah itu pasti paling menyenangkan sedunia.", "Menurut saya, soal matematika tahun ini terasa sangat menantang.", "Rasanya cuaca hari ini akan segera hujan deras."], 0, "Fakta dapat dibuktikan kebenarannya secara langsung melalui data atau keadaan nyata."],
-          ["BI8-03", "Teks Iklan, Slogan, dan Poster", "Perbedaan pokok antara iklan, slogan, dan poster adalah ...", ["Iklan mempromosikan produk/jasa dengan gambar & kata persuasif, slogan berupa kalimat pendek berirama, dan poster mengutamakan visual informatif", "Slogan selalu berupa video berdurasi panjang", "Poster tidak boleh memakai teks sama sekali", "Iklan hanya dibuat untuk tujuan amal"], 0, "Ketiganya memiliki fungsi persuasif/informatif dengan format penyajian yang berbeda."],
-          ["BI8-04", "Kalimat Imperatif dan Persuasif", "Kalimat persuasif dalam iklan bertujuan untuk ...", ["Membujuk atau memengaruhi pembaca agar mengikuti anjuran atau menggunakan produk", "Menyampaikan berita duka cita", "Menanyakan jumlah penduduk suatu kota", "Menjelaskan langkah kerja alat ukur"], 0, "Kalimat persuasif bersifat mengajak, membujuk, atau meyakinkan pembaca."],
-          ["BI8-05", "Teks Artikel Ilmiah Populer", "Artikel ilmiah populer ditulis dengan bahasa yang ...", ["Komunikatif, mudah dipahami masyarakat umum, namun tetap berpijak pada data/fakta", "Sangat kaku dan hanya dipahami pakar tertentu", "Penuh rekaan fiksi khayalan", "Tanpa gagasan utama"], 0, "Artikel ilmiah populer menjembatani informasi ilmiah agar mudah dicerna pembaca luas."],
-          ["BI8-06", "Ide Pokok Paragraf", "Ide pokok dalam sebuah paragraf berfungsi sebagai ...", ["Gagasan utama yang menjadi dasar pengembangan seluruh kalimat dalam paragraf", "Kalimat penutup yang selalu berada di akhir teks", "Daftar kata sulit beserta artinya", "Judul bab pada buku pelajaran"], 0, "Ide pokok merangkum inti bahasan yang dikembangkan oleh kalimat-kalimat penjelas."],
-          ["BI8-07", "Teks Karya Fiksi", "Unsur intrinsik cerita yang menunjukkan waktu, tempat, dan suasana terjadinya peristiwa disebut ...", ["Latar (setting)", "Amanat", "Sudut pandang", "Alur mundur"], 0, "Latar mencakup tempat, waktu, dan suasana dalam cerita."],
-          ["BI8-08", "Majasan dan Gaya Bahasa", "Penggunaan majas personifikasi tampak pada kalimat ...", ["Angin pagi berbisik lembut menyapa dedaunan di halaman sekolah.", "Suaranya menggelegar membelah angkasa.", "Ia bekerja banting tulang demi keluarga.", "Wajahnya bersinar bagai rembulan."], 0, "Personifikasi memberikan sifat manusiawi kepada benda mati atau fenomena alam."],
-          ["BI8-09", "Ejaan Bahasa Indonesia (EBI)", "Penulisan kata depan 'di' yang tepat sesuai kaidah ejaan adalah ...", ["di ruang kelas, di perpustakaan, dan di atas meja", "dirumah, disekolah, dan dikota", "diambil, dibawa, dan ditulis", "di-sana dan di-sini"], 0, "Kata depan 'di' yang menunjukkan tempat ditulis terpisah dari kata yang mengikutinya."],
-          ["BI8-10", "Menyimpulkan Isi Teks", "Langkah pertama yang tepat untuk menyimpulkan isi bacaan adalah ...", ["Membaca keseluruhan teks secara cermat dan mencatat gagasan pokok tiap paragraf", "Menebak simpulan hanya dari judul tanpa membaca isi", "Menghitung jumlah tanda titik pada teks", "Menyalin kalimat terakhir saja"], 0, "Simpulan dirumuskan dari intisari gagasan pokok seluruh bagian teks."]
+          ["BI8-01", "Teks Laporan Hasil Observasi", "basic", "Ciri utama bahasa dalam teks laporan hasil observasi adalah ...", [
+            "Bersifat objektif, faktual, dan memakai istilah keilmuan jelas",
+            "Penuh majas hiperbola serta opini pribadi yang emosional",
+            "Disusun berbentuk dialog percakapan antar-tokoh drama",
+            "Memanfaatkan ragam bahasa gaul yang tidak sesuai kaidah"
+          ], 0, "Teks laporan hasil observasi menyajikan informasi berdasarkan fakta pengamatan secara objektif."],
+          ["BI8-02", "Kalimat Fakta dan Opini", "basic", "Kalimat berikut yang termasuk kalimat fakta adalah ...", [
+            "SMP Xaverius 1 Jambi berada di Kota Jambi, Provinsi Jambi",
+            "Suasana belajar di sekolah ini pasti paling nyaman sedunia",
+            "Menurut saya, soal latihan hari ini terasa cukup menantang",
+            "Rasanya cuaca sore ini akan segera turun hujan deras"
+          ], 0, "Fakta dapat dibuktikan kebenarannya secara langsung melalui data atau keadaan nyata."],
+          ["BI8-03", "Teks Iklan, Slogan, dan Poster", "basic", "Perbedaan pokok antara iklan, slogan, dan poster adalah ...", [
+            "Iklan menawarkan produk/jasa, slogan berupa semboyan ringkas, dan poster menonjolkan visual informatif",
+            "Slogan selalu berbentuk tayangan video berdurasi panjang di layar",
+            "Poster sama sekali tidak boleh memuat tulisan atau kata-kata",
+            "Iklan hanya dibuat untuk kegiatan sosial tanpa tujuan promosi"
+          ], 0, "Ketiganya memiliki fungsi persuasif/informatif dengan format penyajian yang berbeda."],
+          ["BI8-04", "Kalimat Imperatif dan Persuasif", "basic", "Kalimat persuasif dalam iklan bertujuan untuk ...", [
+            "Membujuk atau memengaruhi pembaca agar mengikuti anjuran",
+            "Menyampaikan kabar duka cita kepada khalayak ramai",
+            "Menanyakan jumlah penduduk pada suatu wilayah tertentu",
+            "Menjelaskan urutan perakitan komponen perangkat keras"
+          ], 0, "Kalimat persuasif bersifat mengajak, membujuk, atau meyakinkan pembaca."],
+          ["BI8-05", "Teks Artikel Ilmiah Populer", "basic", "Artikel ilmiah populer ditulis dengan bahasa yang ...", [
+            "Komunikatif dan mudah dipahami umum namun tetap berbasis fakta",
+            "Sangat kaku dan hanya dipahami oleh kalangan pakar khusus",
+            "Dipenuhi kisah rekaan imajinatif tanpa landasan data",
+            "Disusun tanpa gagasan utama maupun alur penjelasan"
+          ], 0, "Artikel ilmiah populer menjembatani informasi ilmiah agar mudah dicerna pembaca luas."],
+          ["BI8-06", "Ide Pokok Paragraf", "expert", "Sebuah paragraf memuat kalimat utama di awal yang diikuti penjelasan rinci mengenai dampak sampah plastik. Hubungan ide pokok dan kalimat penjelas pada paragraf tersebut adalah ...", [
+            "Kalimat utama memuat gagasan umum yang diperinci oleh fakta pendukung",
+            "Kalimat penjelas bertentangan dengan gagasan utama agar pembaca ragu",
+            "Ide pokok hanya berada pada kalimat terakhir yang bersifat simpulan",
+            "Kalimat penjelas memperkenalkan topik baru yang terpisah dari judul"
+          ], 0, "Kalimat penjelas berfungsi menguraikan, membuktikan, atau memberi contoh atas ide pokok."],
+          ["BI8-07", "Teks Karya Fiksi", "expert", "Dalam sebuah cerita pendek, konflik batin tokoh utama muncul ketika ia harus memilih antara kejujuran dan persahabatan. Unsur intrinsik yang paling menonjol dari peristiwa tersebut adalah ...", [
+            "Penokohan dan konflik yang menggerakkan alur cerita",
+            "Latar tempat yang menjelaskan letak geografis kota",
+            "Amanat yang tertulis secara eksplisit pada judul cerita",
+            "Sudut pandang orang ketiga serba tahu di luar cerita"
+          ], 0, "Konflik batin memperjelas karakter tokoh sekaligus mendorong perkembangan alur."],
+          ["BI8-08", "Majas dan Gaya Bahasa", "expert", "Perbandingan gaya bahasa pada kalimat 'Rintik hujan menari di atas atap seng' dengan 'Semangat belajarnya membara bagai api' menunjukkan bahwa ...", [
+            "Kalimat pertama memakai personifikasi dan kalimat kedua memakai simile",
+            "Kedua kalimat memakai majas hiperbola karena melebih-lebihkan",
+            "Kalimat pertama memakai metafora dan kalimat kedua memakai ironi",
+            "Kedua kalimat bermakna lugas tanpa penggunaan majas sama sekali"
+          ], 0, "'Menari' pada hujan adalah personifikasi, sedangkan perbandingan memakai kata 'bagai' adalah simile."],
+          ["BI8-09", "Ejaan Bahasa Indonesia (EBI)", "expert", "Penulisan kata depan 'di' dan imbuhan 'di-' yang paling tepat sesuai kaidah ejaan terdapat pada kalimat ...", [
+            "Buku itu diletakkan di atas meja baca di perpustakaan",
+            "Buku itu diletakkan diatas meja baca diperpustakaan",
+            "Buku itu di letakkan di atas meja baca di-perpustakaan",
+            "Buku itu di letakkan diatas meja baca di perpustakaan"
+          ], 0, "Imbuhan 'di-' pada 'diletakkan' ditulis serangkai, sedangkan kata depan 'di' pada 'di atas' dan 'di perpustakaan' ditulis terpisah."],
+          ["BI8-10", "Menyimpulkan Isi Teks", "expert", "Jika dua paragraf dalam teks eksposisi membahas penyebab polusi udara dan solusi transportasi publik, simpulan yang paling tepat dan menyeluruh adalah ...", [
+            "Polusi udara dipicu emisi kendaraan sehingga perlu diatasi lewat transportasi publik",
+            "Transportasi publik merupakan satu-satunya penyebab pencemaran udara kota",
+            "Polusi udara tidak dapat dikurangi meskipun jumlah kendaraan dibatasi",
+            "Emisi kendaraan hanya berdampak pada bagian akhir suatu bacaan"
+          ], 0, "Simpulan yang baik merangkum hubungan sebab-akibat dan gagasan solusi dari teks."]
         ],
         IPA8: [
-          ["IP8-01", "Sel dan Mikroskop", "Bagian sel tumbuhan yang berfungsi mengatur keluar-masuknya zat dan memberi bentuk yang kaku/tetap adalah ...", ["Dinding sel (dan membran sel)", "Lisosom pencerna", "Sentriol pembelahan", "Flagela gerak"], 0, "Sel tumbuhan memiliki dinding sel di sebelah luar membran sel sehingga bentuknya lebih tetap."],
-          ["IP8-02", "Organel Sel", "Organel sel yang berperan sebagai tempat berlangsungnya respirasi sel untuk menghasilkan energi (ATP) adalah ...", ["Mitokondria", "Ribosom", "Vakuola kontraktil", "Badan golgi"], 0, "Mitokondria dikenal sebagai tempat penghasil energi utama pada sel."],
-          ["IP8-03", "Sistem Pencernaan Manusia", "Enzim yang dihasilkan pankreas untuk membantu mencerna amilum, protein, dan lemak di usus halus berturut-turut adalah ...", ["Amilase, tripsin, dan lipase", "Pepsin, renin, dan asam klorida", "Ptialin, selulase, dan laktase", "Katalase, oksidase, dan reduktase"], 0, "Getah pankreas mengandung enzim amilase, tripsin, dan lipase yang bekerja di usus halus."],
-          ["IP8-04", "Sistem Peredaran Darah", "Pembuluh darah yang membawa darah kaya oksigen dari paru-paru menuju serambi kiri jantung adalah ...", ["Vena pulmonalis", "Arteri pulmonalis", "Vena kava superior", "Pembuluh limfa"], 0, "Vena pulmonalis mengalirkan darah kaya oksigen dari paru-paru ke atrium kiri jantung."],
-          ["IP8-05", "Usaha dan Pesawat Sederhana", "Sebuah gaya sebesar 25 N mendorong benda sejauh 4 m searah gaya. Besar usaha yang dilakukan adalah ...", ["100 Joule", "6,25 Joule", "29 Joule", "21 Joule"], 0, "Usaha W = F x s = 25 N x 4 m = 100 Joule."],
-          ["IP8-06", "Tuas / Pengungkit", "Alat berikut yang termasuk jenis tuas golongan pertama (titik tumpu di antara beban dan kuasa) adalah ...", ["Gunting dan jungkat-jungkit", "Pembuka tutup botol dan gerobak dorong satu roda", "Pinset dan sekop pasir", "Katrol tetap dan bidang miring"], 0, "Pada gunting dan jungkat-jungkit, titik tumpu berada di antara beban dan kuasa."],
-          ["IP8-07", "Tekanan Zat", "Apabila luas permukaan pijakan diperbesar untuk gaya tekan yang tetap, maka tekanan yang dihasilkan akan ...", ["Semakin kecil", "Semakin besar", "Selalu berlipat ganda", "Tidak terpengaruh sama sekali"], 0, "Tekanan berbanding terbalik dengan luas bidang tekan (P = F / A)."],
-          ["IP8-08", "Getaran dan Gelombang", "Sebuah bandul melakukan 30 getaran dalam waktu 15 sekon. Frekuensi getaran bandul tersebut adalah ...", ["2 Hz", "0,5 Hz", "45 Hz", "15 Hz"], 0, "Frekuensi f = n / t = 30 / 15 = 2 Hz."],
-          ["IP8-09", "Bunyi", "Bunyi tidak dapat merambat melalui ruang hampa udara karena bunyi merupakan gelombang mekanik yang membutuhkan ...", ["Medium (zat padat, cair, atau gas)", "Cahaya matahari langsung", "Medan magnet kuat", "Arus listrik searah"], 0, "Gelombang bunyi memerlukan medium perambatan berupa partikel zat."],
-          ["IP8-10", "Cahaya dan Alat Optik", "Cacat mata rabun jauh (miopi) dapat dibantu menggunakan lensa ...", ["Cekung (negatif)", "Cembung (positif)", "Silinder ganda", "Plan paralel tebal"], 0, "Lensa cekung menyebarkan cahaya agar bayangan jatuh tepat di retina pada penderita miopi."]
+          ["IP8-01", "Sel dan Mikroskop", "basic", "Bagian sel tumbuhan yang berfungsi mengatur keluar-masuknya zat dan memberi bentuk yang kaku adalah ...", [
+            "Dinding sel di luar membran sel",
+            "Lisosom pencerna zat sisa sel",
+            "Sentriol pembentuk benang spindel",
+            "Flagela alat gerak pada sel"
+          ], 0, "Sel tumbuhan memiliki dinding sel di sebelah luar membran sel sehingga bentuknya lebih tetap."],
+          ["IP8-02", "Organel Sel", "basic", "Organel sel yang berperan sebagai tempat berlangsungnya respirasi sel untuk menghasilkan energi adalah ...", [
+            "Mitokondria penghasil energi sel",
+            "Ribosom tempat sintesis protein",
+            "Vakuola kontraktil pengatur air",
+            "Badan golgi pengemas sekresi"
+          ], 0, "Mitokondria dikenal sebagai tempat penghasil energi utama pada sel."],
+          ["IP8-03", "Sistem Pencernaan Manusia", "basic", "Enzim yang dihasilkan pankreas untuk membantu mencerna amilum, protein, dan lemak di usus halus berturut-turut adalah ...", [
+            "Amilase, tripsin, dan lipase",
+            "Pepsin, renin, dan asam klorida",
+            "Ptialin, selulase, dan laktase",
+            "Katalase, oksidase, dan reduktase"
+          ], 0, "Getah pankreas mengandung enzim amilase, tripsin, dan lipase yang bekerja di usus halus."],
+          ["IP8-04", "Sistem Peredaran Darah", "basic", "Pembuluh darah yang membawa darah kaya oksigen dari paru-paru menuju serambi kiri jantung adalah ...", [
+            "Vena pulmonalis ke serambi kiri",
+            "Arteri pulmonalis menuju paru-paru",
+            "Vena kava superior dari kepala",
+            "Pembuluh limfa pengangkut lemak"
+          ], 0, "Vena pulmonalis mengalirkan darah kaya oksigen dari paru-paru ke atrium kiri jantung."],
+          ["IP8-05", "Usaha dan Pesawat Sederhana", "basic", "Sebuah gaya sebesar 25 N mendorong benda sejauh 4 m searah gaya. Besar usaha yang dilakukan adalah ...", [
+            "100 Joule usaha mekanik",
+            "6,25 Joule hasil pembagian",
+            "29 Joule hasil penjumlahan",
+            "21 Joule hasil pengurangan"
+          ], 0, "Usaha W = F x s = 25 N x 4 m = 100 Joule."],
+          ["IP8-06", "Tuas / Pengungkit", "expert", "Sebuah pengungkit memiliki lengan kuasa 120 cm dan lengan beban 40 cm. Jika beban seberat 300 N hendak diangkat, gaya kuasa minimum yang diperlukan adalah ...", [
+            "100 N karena keuntungan mekanisnya 3",
+            "900 N karena gaya dikalikan perbandingan lengan",
+            "300 N karena gaya selalu sama dengan beban",
+            "150 N karena lengan beban lebih pendek"
+          ], 0, "KM = lk / lb = 120 / 40 = 3, sehingga F = w / KM = 300 / 3 = 100 N."],
+          ["IP8-07", "Tekanan Zat", "expert", "Sebuah balok diletakkan di atas lantai dengan gaya tekan tetap. Jika posisi balok diubah sehingga luas bidang sentuhnya menjadi setengah kali semula, maka tekanannya akan ...", [
+            "Menjadi dua kali lebih besar",
+            "Menjadi setengah kali semula",
+            "Tetap sama karena berat balok tidak berubah",
+            "Berkurang sebanding luas alasnya"
+          ], 0, "Karena P = F / A dan F tetap, jika A menjadi 1/2 A maka P menjadi 2 kali semula."],
+          ["IP8-08", "Getaran dan Gelombang", "expert", "Gelombang transversal merambat dengan cepat rambat 24 m/s dan panjang gelombang 6 m. Banyak getaran yang terjadi dalam waktu 5 sekon adalah ...", [
+            "20 getaran dengan frekuensi 4 Hz",
+            "4 getaran dengan frekuensi 0,25 Hz",
+            "30 getaran dengan frekuensi 6 Hz",
+            "12 getaran dengan frekuensi 2,4 Hz"
+          ], 0, "Frekuensi f = v / lambda = 24 / 6 = 4 Hz, sehingga n = f x t = 4 x 5 = 20 getaran."],
+          ["IP8-09", "Bunyi", "expert", "Seorang siswa mendengar gema 1,5 sekon setelah berteriak di depan tebing. Jika cepat rambat bunyi di udara 340 m/s, jarak siswa ke tebing tersebut adalah ...", [
+            "255 meter karena bunyi menempuh jarak bolak-balik",
+            "510 meter dari hasil perkalian langsung waktu dan cepat rambat",
+            "226,7 meter dari pembagian waktu dengan cepat rambat",
+            "170 meter karena jarak hanya setengah dari pantulan"
+          ], 0, "Jarak tempuh bolak-balik 2s = v x t = 340 x 1,5 = 510 m, maka s = 255 meter."],
+          ["IP8-10", "Cahaya dan Alat Optik", "expert", "Seseorang tidak dapat melihat benda jauh dengan jelas karena bayangan jatuh di depan retina, sedangkan benda dekat tetap terlihat jelas. Jenis lensa kacamata yang tepat digunakan adalah ...", [
+            "Lensa cekung untuk menyebarkan cahaya sebelum masuk ke mata",
+            "Lensa cembung untuk memfokuskan cahaya lebih dekat ke depan lensa",
+            "Lensa silinder tunggal untuk mengoreksi akomodasi jarak dekat",
+            "Lensa datar tebal untuk mengubah arah rambat cahaya"
+          ], 0, "Gangguan tersebut adalah miopi (rabun jauh) yang dikoreksi dengan lensa cekung (negatif)."]
         ],
         PPKN8: [
-          ["PK8-01", "Pancasila sebagai Dasar Negara", "Kedudukan Pancasila sebagai dasar negara mengandung arti bahwa Pancasila menjadi ...", ["Sumber dari segala sumber hukum dan pedoman penyelenggaraan negara", "Pelengkap pidato kenegaraan saja", "Aturan yang berlaku bagi satu golongan tertentu", "Dokumen sejarah yang tidak lagi mengikat"], 0, "Pancasila merupakan dasar negara dan sumber tertib hukum nasional."],
-          ["PK8-02", "Pancasila sebagai Pandangan Hidup", "Contoh penerapan Pancasila sebagai pandangan hidup bangsa di lingkungan sekolah adalah ...", ["Menghormati perbedaan pendapat saat diskusi kelompok dan berteman tanpa membeda-bedakan", "Memaksakan kehendak kepada anggota kelompok", "Mengabaikan tata tertib sekolah", "Menyelesaikan masalah dengan kekerasan"], 0, "Pandangan hidup bangsa menuntun perilaku sehari-hari agar selaras dengan nilai luhur."],
-          ["PK8-03", "UUD NRI Tahun 1945", "Undang-Undang Dasar Negara Republik Indonesia Tahun 1945 merupakan ...", ["Hukum dasar tertulis yang menjadi landasan konstitusional negara", "Keputusan kepala daerah setempat", "Peraturan tata tertib kelas", "Kesepakatan informal antarwarga"], 0, "UUD NRI Tahun 1945 adalah hukum dasar tertulis tertinggi dalam sistem hukum Indonesia."],
-          ["PK8-04", "Tata Urutan Peraturan Perundang-undangan", "Dalam hierarki peraturan perundang-undangan di Indonesia (UU No. 12 Tahun 2011 dan perubahannya), kedudukan UUD NRI Tahun 1945 berada ...", ["Di atas Undang-Undang / Perppu", "Di bawah Peraturan Bupati/Wali Kota", "Setingkat dengan Peraturan Desa", "Di bawah Peraturan Pemerintah"], 0, "Urutan tertinggi adalah UUD NRI Tahun 1945, diikuti TAP MPR, UU/Perppu, PP, Perpres, Perda Provinsi, dan Perda Kab/Kota."],
-          ["PK8-05", "Kedaulatan Rakyat", "Prinsip demokrasi di Indonesia yang bersumber pada nilai Pancasila mengutamakan ...", ["Musyawarah untuk mufakat dengan menghargai suara bersama", "Keputusan sepihak oleh mayoritas tanpa mendengar minoritas", "Walk out saat pendapat tidak diterima", "Mengutamakan kepentingan pribadi"], 0, "Demokrasi Pancasila menekankan musyawarah mufakat, kekeluargaan, dan penghormatan hak."],
-          ["PK8-06", "Hak dan Kewajiban Warga Negara", "Hubungan antara hak dan kewajiban warga negara yang seimbang ditunjukkan dengan ...", ["Menunaikan kewajiban terlebih dahulu atau bersamaan dengan menuntut hak secara bertanggung jawab", "Menuntut hak sebesar-besarnya sambil mengabaikan kewajiban", "Membiarkan orang lain menanggung semua kewajiban", "Menghindari partisipasi warga"], 0, "Hak dan kewajiban melekat secara seimbang dan saling melengkapi."],
-          ["PK8-07", "Kebangkitan Nasional 1908", "Berdirinya organisasi Budi Utomo pada 20 Mei 1908 menjadi tonggak Kebangkitan Nasional karena ...", ["Menumbuhkan kesadaran perjuangan modern yang terorganisasi atas dasar persatuan", "Menandai berakhirnya seluruh perlawanan daerah", "Menghapuskan sistem pendidikan di Nusantara", "Mengakhiri masa tanam paksa"], 0, "20 Mei 1908 diperingati sebagai Hari Kebangkitan Nasional."],
-          ["PK8-08", "Sumpah Pemuda 1928", "Nilai utama yang dapat diteladani dari ikrar Sumpah Pemuda 28 Oktober 1928 adalah ...", ["Semangat persatuan di atas perbedaan suku, agama, dan daerah", "Sikap kedaerahan yang sempit", "Penolakan terhadap bahasa persatuan", "Mementingkan golongan sendiri"], 0, "Sumpah Pemuda menyatukan tekad satu tanah air, satu bangsa, dan satu bahasa Indonesia."],
-          ["PK8-09", "Bhinneka Tunggal Ika", "Semboyan Bhinneka Tunggal Ika bermakna bahwa ...", ["Meskipun berbeda-beda, bangsa Indonesia tetap merupakan satu kesatuan", "Semua warga negara harus seragam dalam segala hal", "Perbedaan budaya harus dihilangkan", "Kesatuan hanya berlaku di satu pulau"], 0, "Bhinneka Tunggal Ika menegaskan persatuan dalam keberagaman."],
-          ["PK8-10", "Komitmen Kebangsaan", "Wujud komitmen kebangsaan pelajar dalam menjaga keutuhan NKRI adalah ...", ["Belajar dengan sungguh-sungguh, menjaga kerukunan, dan cinta tanah air", "Menyebarkan berita bohong (hoaks) yang memecah belah", "Merusak fasilitas umum", "Bersikap acuh terhadap simbol negara"], 0, "Keutuhan NKRI dijaga melalui sikap rukun, toleran, dan berprestasi."]
+          ["PK8-01", "Pancasila sebagai Dasar Negara", "basic", "Kedudukan Pancasila sebagai dasar negara mengandung arti bahwa Pancasila menjadi ...", [
+            "Sumber tertib hukum dan landasan negara",
+            "Pelengkap pidato pada acara seremonial",
+            "Aturan khusus bagi satu golongan saja",
+            "Catatan sejarah yang tidak mengikat lagi"
+          ], 0, "Pancasila merupakan dasar negara dan sumber tertib hukum nasional."],
+          ["PK8-02", "Pancasila sebagai Pandangan Hidup", "basic", "Contoh penerapan Pancasila sebagai pandangan hidup bangsa di lingkungan sekolah adalah ...", [
+            "Menghargai pendapat saat diskusi dan rukun",
+            "Memaksakan kehendak kepada anggota lain",
+            "Mengabaikan tata tertib yang berlaku",
+            "Menyelesaikan selisih paham dengan kekerasan"
+          ], 0, "Pandangan hidup bangsa menuntun perilaku sehari-hari agar selaras dengan nilai luhur."],
+          ["PK8-03", "UUD NRI Tahun 1945", "basic", "Undang-Undang Dasar Negara Republik Indonesia Tahun 1945 merupakan ...", [
+            "Hukum dasar tertulis landasan negara",
+            "Keputusan kepala daerah tingkat kota",
+            "Peraturan tata tertib di ruang kelas",
+            "Kesepakatan informal antarwarga sekitar"
+          ], 0, "UUD NRI Tahun 1945 adalah hukum dasar tertulis tertinggi dalam sistem hukum Indonesia."],
+          ["PK8-04", "Tata Urutan Peraturan Perundang-undangan", "basic", "Dalam hierarki peraturan perundang-undangan di Indonesia (UU No. 12 Tahun 2011 dan perubahannya), kedudukan UUD NRI Tahun 1945 berada ...", [
+            "Di atas Undang-Undang / Perppu",
+            "Di bawah Peraturan Bupati/Wali Kota",
+            "Setingkat dengan Peraturan Desa",
+            "Di bawah Peraturan Pemerintah"
+          ], 0, "Urutan tertinggi adalah UUD NRI Tahun 1945, diikuti TAP MPR, UU/Perppu, PP, Perpres, Perda Provinsi, dan Perda Kab/Kota."],
+          ["PK8-05", "Kedaulatan Rakyat", "basic", "Prinsip demokrasi di Indonesia yang bersumber pada nilai Pancasila mengutamakan ...", [
+            "Musyawarah mufakat dengan menghargai bersama",
+            "Keputusan sepihak tanpa mendengar pihak lain",
+            "Keluar dari forum saat usul tidak diterima",
+            "Mengutamakan kepentingan diri sendiri"
+          ], 0, "Demokrasi Pancasila menekankan musyawarah mufakat, kekeluargaan, dan penghormatan hak."],
+          ["PK8-06", "Hak dan Kewajiban Warga Negara", "expert", "Apabila seluruh warga menuntut haknya secara maksimal tetapi mengabaikan kewajiban membayar pajak dan menjaga fasilitas umum, kondisi yang paling mungkin terjadi adalah ...", [
+            "Terganggunya pelayanan publik dan ketertiban bersama",
+            "Meningkatnya kualitas infrastruktur secara otomatis",
+            "Terwujudnya keadilan sosial tanpa upaya bersama",
+            "Berjalannya pemerintahan tanpa pembiayaan negara"
+          ], 0, "Hak dan kewajiban harus seimbang; pengabaian kewajiban merugikan kepentingan bersama."],
+          ["PK8-07", "Kebangkitan Nasional 1908", "expert", "Mengapa berdirinya Budi Utomo pada 20 Mei 1908 dinilai sebagai perubahan strategis dalam perjuangan bangsa Indonesia?", [
+            "Perjuangan mulai digerakkan secara terorganisasi dengan kesadaran kebangsaan",
+            "Seluruh wilayah Nusantara langsung merdeka pada tahun yang sama",
+            "Perlawanan fisik digantikan oleh kerja sama penuh dengan penjajah",
+            "Perbedaan antardaerah dihapuskan seluruhnya dalam satu malam"
+          ], 0, "Kebangkitan Nasional ditandai kesadaran berorganisasi modern atas dasar persatuan."],
+          ["PK8-08", "Sumpah Pemuda 1928", "expert", "Dalam konteks kehidupan pelajar saat ini, makna ikrar bertanah air, berbangsa, dan berbahasa satu Indonesia tampak pada ...", [
+            "Mengutamakan persatuan bangsa dan bahasa Indonesia di tengah keberagaman",
+            "Mengunggulkan identitas daerah sendiri di atas kepentingan nasional",
+            "Menghindari penggunaan bahasa Indonesia dalam kegiatan resmi sekolah",
+            "Membatasi pergaulan hanya pada teman satu latar belakang budaya"
+          ], 0, "Sumpah Pemuda menegaskan persatuan nasional dan penggunaan bahasa Indonesia sebagai pemersatu."],
+          ["PK8-09", "Bhinneka Tunggal Ika", "expert", "Sikap yang paling tepat untuk menjaga harmoni dalam keberagaman agama dan budaya di lingkungan sekolah adalah ...", [
+            "Menjalankan ibadah masing-masing dengan tertib dan menghormati ibadah orang lain",
+            "Menyamakan seluruh tata cara ibadah agar tidak ada perbedaan",
+            "Membentuk kelompok eksklusif berdasarkan asal daerah masing-masing",
+            "Menghindari kerja sama tugas kelompok bila anggotanya berbeda"
+          ], 0, "Bhinneka Tunggal Ika menuntut sikap toleransi, saling menghormati, dan kerja sama."],
+          ["PK8-10", "Komitmen Kebangsaan", "expert", "Ketika beredar informasi yang belum jelas kebenarannya mengenai isu sosial di media sosial, sikap pelajar yang mencerminkan komitmen menjaga persatuan adalah ...", [
+            "Memeriksa kebenaran sumber sebelum membagikan dan tidak ikut menyebarkan",
+            "Segera meneruskan pesan tersebut ke grup kelas agar cepat diketahui",
+            "Menyerang pihak yang berbeda pandangan tanpa mengecek fakta",
+            "Menganggap semua kabar di internet pasti benar adanya"
+          ], 0, "Literasi informasi dan kehati-hatian membantu mencegah perpecahan akibat hoaks."]
         ],
         BING8: [
-          ["EN8-01", "Simple Present Tense", "Choose the correct sentence in Simple Present Tense: 'The students ... the classroom every morning.'", ["clean", "cleaned", "are cleaning", "have cleaned"], 0, "Simple Present uses verb-1 ('clean') for plural subjects ('the students') and daily routines."],
-          ["EN8-02", "Greeting & Introduction", "When meeting a new classmate for the first time in the morning, a polite response to 'Good morning, I'm Raka' is ...", ["Good morning, Raka. Nice to meet you! I'm Nadia.", "Goodbye, see you next year.", "I don't care about your name.", "Please close the window now."], 0, "A friendly and polite introduction uses 'Nice to meet you' followed by one's own name."],
-          ["EN8-03", "Expressing Ability", "Which sentence correctly expresses ability using 'can'?", ["Dina can play the piano very well.", "Dina can plays the piano very well.", "Dina can playing the piano very well.", "Dina is can play the piano very well."], 0, "After modal 'can', use the base verb without '-s' or '-ing' ('can play')."],
-          ["EN8-04", "Giving Instructions / Imperative", "To ask your friend to turn off the lamp before leaving the room, you say ...", ["Please turn off the lamp before you leave.", "You turning off the lamp yesterday.", "Does the lamp turn off?", "Turned off the lamp now."], 0, "Imperative sentences start with a base verb ('Turn off...') and 'Please' adds politeness."],
-          ["EN8-05", "Descriptive Text", "In a descriptive text, the part that introduces who or what is being described is called ...", ["Identification", "Resolution", "Orientation", "Complication"], 0, "Descriptive texts typically consist of Identification and Description."],
-          ["EN8-06", "Present Continuous Tense", "Listen! The choir ... a traditional song in the school hall right now.", ["is singing", "sing", "sang", "will sing"], 0, "'Listen!' and 'right now' indicate an action happening at the moment of speaking (is + V-ing)."],
-          ["EN8-07", "Asking for & Giving Opinion", "What is the most appropriate expression to ask for someone's opinion?", ["What do you think about our group project?", "Where is the library located?", "How much does this ruler cost?", "When did the bell ring?"], 0, "'What do you think about...' is a standard phrase to ask for an opinion."],
-          ["EN8-08", "Prepositions of Time & Place", "Our science lab practice is ... Monday ... 8:00 AM.", ["on / at", "in / on", "at / in", "on / in"], 0, "Use 'on' for specific days ('on Monday') and 'at' for clock times ('at 8:00 AM')."],
-          ["EN8-09", "Simple Past Tense", "Yesterday, our class ... a short drama for the school event.", ["performed", "perform", "performing", "performs"], 0, "'Yesterday' signals Simple Past Tense, so use the past verb 'performed'."],
-          ["EN8-10", "Reading Comprehension", "If a notice says 'Keep the school garden clean and green', it reminds students to ...", ["Take care of plants and throw litter in the bin", "Pick all the flowers and step on the grass", "Leave plastic bottles on the benches", "Ignore the garden rules"], 0, "The notice encourages students to maintain cleanliness and greenery in the garden."]
+          ["EN8-01", "Simple Present Tense", "basic", "Choose the correct sentence in Simple Present Tense: 'The students ... the classroom every morning.'", [
+            "clean the room routinely",
+            "cleaned the room yesterday",
+            "are cleaning the room now",
+            "have cleaned the room just"
+          ], 0, "Simple Present uses verb-1 ('clean') for plural subjects ('the students') and daily routines."],
+          ["EN8-02", "Greeting & Introduction", "basic", "When meeting a new classmate for the first time in the morning, a polite response to 'Good morning, I'm Raka' is ...", [
+            "Good morning, Raka. Nice to meet you!",
+            "Goodbye, see you next year.",
+            "I don't care about your name.",
+            "Please close the window now."
+          ], 0, "A friendly and polite introduction uses 'Nice to meet you' followed by one's own name."],
+          ["EN8-03", "Expressing Ability", "basic", "Which sentence correctly expresses ability using 'can'?", [
+            "Dina can play the piano well.",
+            "Dina can plays the piano well.",
+            "Dina can playing the piano well.",
+            "Dina is can play the piano well."
+          ], 0, "After modal 'can', use the base verb without '-s' or '-ing' ('can play')."],
+          ["EN8-04", "Giving Instructions / Imperative", "basic", "To ask your friend to turn off the lamp before leaving the room, you say ...", [
+            "Please turn off the lamp before leaving.",
+            "You turning off the lamp yesterday.",
+            "Does the lamp turn off?",
+            "Turned off the lamp now."
+          ], 0, "Imperative sentences start with a base verb ('Turn off...') and 'Please' adds politeness."],
+          ["EN8-05", "Descriptive Text", "basic", "In a descriptive text, the part that introduces who or what is being described is called ...", [
+            "Identification of the subject",
+            "Resolution of the conflict",
+            "Orientation of the story",
+            "Complication of the plot"
+          ], 0, "Descriptive texts typically consist of Identification and Description."],
+          ["EN8-06", "Present Continuous Tense", "expert", "Look! The choir ... a traditional song on the stage while the audience ... quietly.", [
+            "is singing / is listening",
+            "sings / listens",
+            "sang / listened",
+            "has sung / has listened"
+          ], 0, "'Look!' indicates actions happening right now, so Present Continuous ('is + V-ing') is used."],
+          ["EN8-07", "Asking for & Giving Opinion", "expert", "Your friend asks, 'What do you think about our science poster?' Which response gives a clear and polite opinion?", [
+            "I think the layout is clear, though we can make the font larger.",
+            "Where did you buy the glue stick for this project?",
+            "The bell will ring in ten minutes from now.",
+            "Please open the door for the teacher outside."
+          ], 0, "Giving an opinion expresses a viewpoint or evaluation about the topic asked."],
+          ["EN8-08", "Prepositions of Time & Place", "expert", "Our English club meeting is held ... Wednesday ... the school library ... 3:30 PM.", [
+            "on / in / at",
+            "in / at / on",
+            "at / on / in",
+            "on / at / in"
+          ], 0, "Use 'on' for days ('on Wednesday'), 'in' for enclosed places ('in the library'), and 'at' for specific times ('at 3:30 PM')."],
+          ["EN8-09", "Simple Past Tense", "expert", "Last week, our class ... to the museum and ... notes about historical artifacts.", [
+            "went / took",
+            "go / take",
+            "going / taking",
+            "goes / takes"
+          ], 0, "'Last week' requires Simple Past Tense with irregular past verbs 'went' and 'took'."],
+          ["EN8-10", "Reading Comprehension", "expert", "Read the notice: 'Please return all borrowed books before 2:00 PM so others can read them.' What is the main purpose of the notice?", [
+            "To remind borrowers to return books on time for shared use",
+            "To forbid students from entering the library in the afternoon",
+            "To announce that all books in the library are free to keep",
+            "To explain how to print a book cover at home"
+          ], 0, "The notice asks students to return borrowed books by 2:00 PM so others have access to them."]
         ],
         SBDP8: [
-          ["SB8-01", "Unsur Seni Rupa", "Unsur seni rupa terkecil yang menjadi dasar terbentuknya garis, bidang, dan bentuk adalah ...", ["Titik", "Irama", "Tempo", "Dinamika"], 0, "Titik adalah unsur seni rupa paling dasar yang dapat memanjang menjadi garis."],
-          ["SB8-02", "Prinsip Komposisi Seni Rupa", "Prinsip seni rupa yang mengatur keseimbangan bobot visual antara bagian kiri dan kanan karya disebut ...", ["Keseimbangan (balance)", "Gelap terang", "Tekstur", "Titik hilang"], 0, "Keseimbangan menciptakan kesan stabil dan harmonis pada komposisi karya."],
-          ["SB8-03", "Seni Lukis dan Gambar Ilustrasi", "Gambar ilustrasi berfungsi untuk ...", ["Memperjelas, memperkuat, dan memperindah isi cerita atau informasi tertulis", "Menggantikan seluruh isi buku tanpa makna", "Menghilangkan pesan pokok bacaan", "Hanya dibuat tanpa tujuan komunikasi"], 0, "Ilustrasi membantu pembaca membayangkan isi cerita atau pesan."],
-          ["SB8-04", "Seni Patung", "Teknik membuat patung dengan cara mengurangi atau memahat bahan keras seperti kayu atau batu disebut ...", ["Teknik pahat", "Teknik cor/tuang", "Teknik las", "Teknik cetak saring"], 0, "Teknik pahat mengurangi bagian bahan yang tidak diperlukan hingga terbentuk patung."],
-          ["SB8-05", "Seni Musik Daerah", "Tangga nada diatonis mayor memiliki interval nada ...", ["1 - 1 - 1/2 - 1 - 1 - 1 - 1/2", "1/2 - 1 - 1 - 1/2 - 1 - 1 - 1", "2 - 2 - 2 - 2 - 2 - 2", "1 - 1/2 - 1 - 1 - 1/2 - 1 - 1"], 0, "Interval tangga nada diatonis mayor adalah 1 - 1 - 1/2 - 1 - 1 - 1 - 1/2."],
-          ["SB8-06", "Bernyanyi Unisono", "Bernyanyi unisono artinya bernyanyi secara ...", ["Satu suara secara bersama-sama oleh sekelompok orang", "Banyak suara dengan harmoni berbeda", "Solo tanpa iringan sama sekali", "Berbisik tanpa nada"], 0, "Unisono adalah menyanyikan satu melodi/suara secara bersamaan."],
-          ["SB8-07", "Seni Tari Nusantara", "Unsur utama tari yang tampak dari gerak tubuh penari di ruang pentas disebut ...", ["Wiraga, wirama, dan wirasa", "Warna primer dan sekunder", "Birama 4/4 dan tempo largo", "Perspektif satu titik"], 0, "Tari didukung oleh wiraga (gerak), wirama (irama/musik), dan wirasa (penjiwaan)."],
-          ["SB8-08", "Pola Lantai Tari", "Garis imajiner yang dilalui oleh penari saat melakukan gerak tari di atas panggung disebut ...", ["Pola lantai", "Properti panggung", "Tata rias", "Kostum pertunjukan"], 0, "Pola lantai membentuk jalur perpindahan posisi penari (seperti lurus, lengkung, atau zig-zag)."],
-          ["SB8-09", "Seni Teater / Pantomim", "Pertunjukan teater gerak yang mengutamakan ekspresi wajah dan gerak tubuh tanpa kata-kata disebut ...", ["Pantomim", "Monolog panjang", "Operet", "Drama musikal"], 0, "Pantomim menyampaikan cerita dan emosi melalui gerak tubuh serta mimik wajah."],
-          ["SB8-10", "Apresiasi Seni", "Sikap yang tepat saat menyaksikan penampilan seni teman di sekolah adalah ...", ["Menyaksikan dengan tertib, menghargai karya, dan memberi apresiasi positif", "Mengganggu jalannya pertunjukan", "Mengejek kekurangan penampilan teman", "Berbicara keras saat pementasan berlangsung"], 0, "Apresiasi seni menumbuhkan rasa hormat terhadap kreativitas dan usaha orang lain."]
+          ["SB8-01", "Unsur Seni Rupa", "basic", "Unsur seni rupa terkecil yang menjadi dasar terbentuknya garis, bidang, dan bentuk adalah ...", [
+            "Titik sebagai unsur paling dasar",
+            "Irama pengulangan gerak teratur",
+            "Tempo cepat lambat suatu lagu",
+            "Dinamika keras lembutnya suara"
+          ], 0, "Titik adalah unsur seni rupa paling dasar yang dapat memanjang menjadi garis."],
+          ["SB8-02", "Prinsip Komposisi Seni Rupa", "basic", "Prinsip seni rupa yang mengatur keseimbangan bobot visual antara bagian kiri dan kanan karya disebut ...", [
+            "Keseimbangan (balance) komposisi",
+            "Gelap terang bayangan objek",
+            "Tekstur permukaan suatu benda",
+            "Titik hilang pada garis horizon"
+          ], 0, "Keseimbangan menciptakan kesan stabil dan harmonis pada komposisi karya."],
+          ["SB8-03", "Seni Lukis dan Gambar Ilustrasi", "basic", "Gambar ilustrasi berfungsi untuk ...", [
+            "Memperjelas dan memperkuat isi cerita",
+            "Menggantikan seluruh teks tanpa arti",
+            "Menghilangkan pesan pokok bacaan",
+            "Dibuat tanpa tujuan komunikasi"
+          ], 0, "Ilustrasi membantu pembaca membayangkan isi cerita atau pesan."],
+          ["SB8-04", "Seni Patung", "basic", "Teknik membuat patung dengan cara mengurangi atau memahat bahan keras seperti kayu atau batu disebut ...", [
+            "Teknik pahat mengurangi bahan",
+            "Teknik cor menuang bahan cair",
+            "Teknik las menyambung logam",
+            "Teknik cetak saring memakai kasa"
+          ], 0, "Teknik pahat mengurangi bagian bahan yang tidak diperlukan hingga terbentuk patung."],
+          ["SB8-05", "Seni Musik Daerah", "basic", "Tangga nada diatonis mayor memiliki interval nada ...", [
+            "1 - 1 - 1/2 - 1 - 1 - 1 - 1/2",
+            "1/2 - 1 - 1 - 1/2 - 1 - 1 - 1",
+            "2 - 2 - 2 - 2 - 2 - 2 - 2",
+            "1 - 1/2 - 1 - 1 - 1/2 - 1 - 1"
+          ], 0, "Interval tangga nada diatonis mayor adalah 1 - 1 - 1/2 - 1 - 1 - 1 - 1/2."],
+          ["SB8-06", "Bernyanyi Unisono", "expert", "Dalam bernyanyi unisono, sekelompok penyanyi membawakan satu melodi yang sama. Agar paduan suara tetap terdengar jelas dan selaras, hal utama yang perlu diperhatikan adalah ...", [
+            "Ketepatan intonasi, artikulasi jelas, pernapasan, dan kekompakan tempo",
+            "Berusaha bernyanyi paling keras agar suara sendiri paling menonjol",
+            "Mengubah melodi dan tempo secara spontan tanpa kesepakatan bersama",
+            "Mengabaikan tanda dinamika dan frasa kalimat lagu"
+          ], 0, "Bernyanyi unisono menuntut keselarasan nada, pengucapan, napas, dan tempo."],
+          ["SB8-07", "Seni Tari Nusantara", "expert", "Seorang penari menampilkan gerak lembut dan penuh penghayatan yang selaras dengan iringan musik gamelan pelan. Keterpaduan antara gerak, musik, dan penjiwaan tersebut menunjukkan ...", [
+            "Kesatuan wiraga, wirama, dan wirasa dalam pertunjukan tari",
+            "Penggunaan tata panggung yang menggantikan gerak tubuh penari",
+            "Pengabaian ekspresi wajah karena musik sudah mengatur seluruh makna",
+            "Pola lantai lurus yang tidak boleh berubah sepanjang tarian"
+          ], 0, "Wiraga (gerak), wirama (irama), dan wirasa (rasa) saling mendukung keindahan tari."],
+          ["SB8-08", "Pola Lantai Tari", "expert", "Jika formasi penari berubah dari garis lurus menjadi lingkaran lalu terbagi dua kelompok berhadapan, perubahan jalur gerak di atas panggung tersebut disebut ...", [
+            "Variasi pola lantai dalam penyajian tari",
+            "Penggantian properti tangan pada penari",
+            "Perubahan birama lagu pengiring tari",
+            "Penyesuaian tata rias karakter tokoh"
+          ], 0, "Pola lantai adalah garis lintasan yang dilalui penari di atas pentas."],
+          ["SB8-09", "Seni Teater / Pantomim", "expert", "Pada pertunjukan pantomim, aktor harus menunjukkan tokoh sedang menarik tali yang berat tanpa memegang tali sungguhan. Kunci keberhasilan adegan tersebut adalah ...", [
+            "Penguasaan gerak tubuh, ketegangan otot, dan mimik wajah yang meyakinkan",
+            "Mengucapkan dialog panjang agar penonton memahami benda yang ditarik",
+            "Mengandalkan narator untuk menyebutkan setiap gerakan yang dilakukan",
+            "Berdiri diam tanpa ekspresi agar penonton menebak sendiri"
+          ], 0, "Pantomim mengandalkan gestur, ekspresi wajah, dan ilusi gerak yang konsisten."],
+          ["SB8-10", "Apresiasi Seni", "expert", "Setelah menyaksikan pameran karya seni rupa teman sekelas, tanggapan apresiatif yang membangun adalah ...", [
+            "Menyebutkan kelebihan karya secara objektif dan memberi saran perbaikan yang santun",
+            "Menilai karya buruk hanya karena warnanya tidak sesuai selera pribadi",
+            "Mengambil atau menyentuh karya tanpa izin hingga merusak bagiannya",
+            "Memberikan komentar merendahkan di depan pengunjung lain"
+          ], 0, "Apresiasi yang baik menghargai usaha pencipta karya dan menyampaikan masukan secara sopan."]
         ],
         MTK8: [
-          ["MT8-01", "Pola Bilangan", "Suku ke-10 dari barisan bilangan ganjil 1, 3, 5, 7, ... adalah ...", ["19", "20", "21", "18"], 0, "Rumus suku ke-n bilangan ganjil adalah Un = 2n - 1, sehingga U10 = 2(10) - 1 = 19."],
-          ["MT8-02", "Koordinat Kartesius", "Titik A(-4, 6) terletak pada kuadran ...", ["Kuadran II", "Kuadran I", "Kuadran III", "Kuadran IV"], 0, "Absis negatif (-4) dan ordinat positif (+6) berada di Kuadran II."],
-          ["MT8-03", "Relasi dan Fungsi", "Diketahui fungsi f(x) = 2x + 3. Nilai f(4) adalah ...", ["11", "9", "14", "7"], 0, "Substitusikan x = 4: f(4) = 2(4) + 3 = 8 + 3 = 11."],
-          ["MT8-04", "Persamaan Garis Lurus", "Gradien garis yang melalui titik (0, 0) dan (3, 6) adalah ...", ["2", "3", "1/2", "-2"], 0, "Gradien m = (6 - 0) / (3 - 0) = 6 / 3 = 2."],
-          ["MT8-05", "SPLDV", "Jika x + y = 10 dan x - y = 4, maka nilai x adalah ...", ["7", "3", "6", "14"], 0, "Jumlahkan kedua persamaan: 2x = 14, maka x = 7 (dan y = 3)."],
-          ["MT8-06", "Teorema Pythagoras", "Pada segitiga siku-siku dengan panjang sisi siku-siku 6 cm dan 8 cm, panjang sisi miringnya adalah ...", ["10 cm", "12 cm", "14 cm", "7 cm"], 0, "c = akar(6^2 + 8^2) = akar(36 + 64) = akar(100) = 10 cm."],
-          ["MT8-07", "Lingkaran", "Keliling lingkaran dengan jari-jari 14 cm (pi = 22/7) adalah ...", ["88 cm", "44 cm", "154 cm", "616 cm"], 0, "Keliling = 2 x pi x r = 2 x (22/7) x 14 = 88 cm."],
-          ["MT8-08", "Luas Lingkaran", "Luas lingkaran berdiameter 14 cm (pi = 22/7) adalah ...", ["154 cm^2", "88 cm^2", "44 cm^2", "308 cm^2"], 0, "Jari-jari r = 7 cm, maka Luas = pi x r^2 = (22/7) x 7 x 7 = 154 cm^2."],
-          ["MT8-09", "Bangun Ruang Sisi Datar", "Volume kubus yang memiliki panjang rusuk 5 cm adalah ...", ["125 cm^3", "100 cm^3", "25 cm^3", "150 cm^3"], 0, "Volume kubus = s^3 = 5 x 5 x 5 = 125 cm^3."],
-          ["MT8-10", "Statistika", "Nilai rata-rata (mean) dari data 6, 8, 7, 9, dan 10 adalah ...", ["8", "7", "9", "8,5"], 0, "Rata-rata = (6 + 8 + 7 + 9 + 10) / 5 = 40 / 5 = 8."]
+          ["MT8-01", "Pola Bilangan", "basic", "Suku ke-10 dari barisan bilangan ganjil 1, 3, 5, 7, ... adalah ...", [
+            "19 sebagai suku ke-10",
+            "20 sebagai suku ke-10",
+            "21 sebagai suku ke-10",
+            "18 sebagai suku ke-10"
+          ], 0, "Rumus suku ke-n bilangan ganjil adalah Un = 2n - 1, sehingga U10 = 2(10) - 1 = 19."],
+          ["MT8-02", "Koordinat Kartesius", "basic", "Titik A(-4, 6) terletak pada kuadran ...", [
+            "Kuadran II (x < 0, y > 0)",
+            "Kuadran I (x > 0, y > 0)",
+            "Kuadran III (x < 0, y < 0)",
+            "Kuadran IV (x > 0, y < 0)"
+          ], 0, "Absis negatif (-4) dan ordinat positif (+6) berada di Kuadran II."],
+          ["MT8-03", "Relasi dan Fungsi", "basic", "Diketahui fungsi f(x) = 2x + 3. Nilai f(4) adalah ...", [
+            "11 setelah substitusi x = 4",
+            "9 setelah substitusi x = 4",
+            "14 setelah substitusi x = 4",
+            "7 setelah substitusi x = 4"
+          ], 0, "Substitusikan x = 4: f(4) = 2(4) + 3 = 8 + 3 = 11."],
+          ["MT8-04", "Persamaan Garis Lurus", "basic", "Gradien garis yang melalui titik (0, 0) dan (3, 6) adalah ...", [
+            "2 sebagai nilai gradien",
+            "3 sebagai nilai gradien",
+            "1/2 sebagai nilai gradien",
+            "-2 sebagai nilai gradien"
+          ], 0, "Gradien m = (6 - 0) / (3 - 0) = 6 / 3 = 2."],
+          ["MT8-05", "SPLDV", "basic", "Jika x + y = 10 dan x - y = 4, maka nilai x adalah ...", [
+            "7 dari penyelesaian SPLDV",
+            "3 dari penyelesaian SPLDV",
+            "6 dari penyelesaian SPLDV",
+            "14 dari penyelesaian SPLDV"
+          ], 0, "Jumlahkan kedua persamaan: 2x = 14, maka x = 7 (dan y = 3)."],
+          ["MT8-06", "Teorema Pythagoras", "expert", "Sebuah tangga bersandar pada dinding vertikal. Ujung bawah tangga berjarak 5 m dari dinding dan ujung atasnya mencapai ketinggian 12 m. Panjang tangga tersebut adalah ...", [
+            "13 meter sesuai tripel Pythagoras",
+            "17 meter dari penjumlahan langsung",
+            "7 meter dari selisih kedua panjang",
+            "11 meter dari pembulatan akar kuadrat"
+          ], 0, "Panjang tangga = akar(5^2 + 12^2) = akar(25 + 144) = akar(169) = 13 meter."],
+          ["MT8-07", "Persamaan Garis Lurus", "expert", "Sebuah garis lurus melalui titik (2, 5) dan memiliki gradien -3. Persamaan garis tersebut adalah ...", [
+            "y = -3x + 11",
+            "y = -3x - 1",
+            "y = 3x - 1",
+            "y = 3x + 11"
+          ], 0, "y - 5 = -3(x - 2) -> y - 5 = -3x + 6 -> y = -3x + 11."],
+          ["MT8-08", "SPLDV", "expert", "Harga 2 buku tulis dan 3 pensil adalah Rp16.000, sedangkan harga 1 buku tulis dan 2 pensil adalah Rp9.000. Harga 1 buku tulis dan 1 pensil adalah ...", [
+            "Rp7.000 (buku Rp5.000, pensil Rp2.000)",
+            "Rp8.000 (buku Rp6.000, pensil Rp2.000)",
+            "Rp6.500 (buku Rp4.500, pensil Rp2.000)",
+            "Rp7.500 (buku Rp5.500, pensil Rp2.000)"
+          ], 0, "Dari b + 2p = 9.000 -> b = 9.000 - 2p. Substitusi ke 2b + 3p = 16.000 -> 18.000 - p = 16.000 -> p = 2.000, b = 5.000; jumlah = Rp7.000."],
+          ["MT8-09", "Relasi dan Fungsi", "expert", "Suatu fungsi linear f(x) = ax + b memenuhi f(1) = 4 dan f(3) = 10. Nilai dari f(5) adalah ...", [
+            "16 karena selisih tiap 2 satuan x adalah 6",
+            "14 karena selisih tiap 2 satuan x adalah 4",
+            "12 karena selisih tiap 2 satuan x adalah 2",
+            "18 karena selisih tiap 2 satuan x adalah 8"
+          ], 0, "Kenaikan f(x) sebesar 6 untuk kenaikan x sebesar 2 berarti a = 3; f(1) = 3(1) + b = 4 -> b = 1, maka f(5) = 3(5) + 1 = 16."],
+          ["MT8-10", "Pola Bilangan", "expert", "Susunan noktah membentuk pola segitiga dengan banyak noktah ke-1 adalah 1, ke-2 adalah 3, ke-3 adalah 6, dan ke-4 adalah 10. Banyak noktah pada pola ke-8 adalah ...", [
+            "36 noktah dari rumus n(n+1)/2",
+            "28 noktah dari penambahan tetap 4",
+            "32 noktah dari perkalian 4 x 8",
+            "45 noktah dari suku ke-9"
+          ], 0, "Pola bilangan segitiga Un = n(n+1)/2 -> U8 = 8 x 9 / 2 = 36 noktah."]
         ],
         PJOK8: [
-          ["PJ8-01", "Sepak Bola", "Teknik mengoper bola jarak pendek dengan akurasi baik dalam sepak bola umumnya menggunakan ...", ["Kaki bagian dalam", "Tumit belakang", "Ujung jari kaki", "Siku lengan"], 0, "Kaki bagian dalam memberikan bidang sentuh luas dan kontrol arah yang stabil."],
-          ["PJ8-02", "Bola Voli", "Pukulan awal untuk memulai permainan bola voli dari belakang garis lapangan disebut ...", ["Servis", "Blok", "Smash", "Dig"], 0, "Permainan bola voli dimulai dengan pukulan servis."],
-          ["PJ8-03", "Bola Basket", "Operan bola basket setinggi dada menggunakan kedua tangan ke arah dada rekan setim disebut ...", ["Chest pass", "Bounce pass", "Overhead pass", "Lay-up"], 0, "Chest pass adalah operan dada yang cepat dan terarah."],
-          ["PJ8-04", "Bulu Tangkis", "Pukulan keras menukik tajam ke bawah dalam bulu tangkis yang bertujuan mematikan lawan disebut ...", ["Smash", "Servis pendek", "Netting tipis", "Lob tinggi"], 0, "Smash adalah pukulan menyerang dengan arah menukik tajam."],
-          ["PJ8-05", "Jalan Cepat dan Lari", "Perbedaan mendasar antara jalan cepat dan lari terletak pada ...", ["Pada jalan cepat selalu ada kaki yang kontak dengan tanah dan lutut kaki tumpu lurus saat menapak", "Jalan cepat boleh melompat dengan kedua kaki melayang", "Lari dilakukan tanpa ayunan tangan", "Jalan cepat tidak memiliki aturan langkah"], 0, "Pada jalan cepat tidak boleh terjadi fase melayang yang terlihat mata dan tumpuan kaki harus lurus."],
-          ["PJ8-06", "Pencak Silat", "Sikap dasar memperkokoh posisi kaki dalam pencak silat yang berfungsi sebagai tumpuan tubuh disebut ...", ["Kuda-kuda", "Tangkisan luar", "Elakan samping", "Pola langkah"], 0, "Kuda-kuda memperkuat tumpuan dan keseimbangan pesilat."],
-          ["PJ8-07", "Kebugaran Jasmani", "Latihan push-up dan sit-up secara teratur terutama melatih ...", ["Kekuatan dan daya tahan otot lengan, bahu, dada, serta perut", "Kecepatan reaksi pendengaran", "Kelenturan pergelangan kaki saja", "Ketepatan melempar cakram"], 0, "Push-up melatih otot lengan/dada/bahu dan sit-up melatih otot perut."],
-          ["PJ8-08", "Senam Lantai", "Perlengkapan utama yang wajib digunakan pada latihan senam lantai untuk keamanan adalah ...", ["Matras", "Raket", "Peluit", "Gawang"], 0, "Matras berfungsi meredam benturan dan mencegah cedera."],
-          ["PJ8-09", "Aktivitas Gerak Berirama", "Urutan tahapan latihan gerak berirama yang benar adalah ...", ["Pemanasan -> Gerakan Inti -> Pendinginan", "Pendinginan -> Gerakan Inti -> Pemanasan", "Gerakan Inti -> Pemanasan -> Tidur", "Pendinginan -> Pemanasan -> Gerakan Inti"], 0, "Latihan dimulai dengan pemanasan, dilanjutkan inti, dan diakhiri pendinginan."],
-          ["PJ8-10", "Kesehatan dan Keselamatan", "Minum air putih yang cukup sebelum, saat, dan sesudah berolahraga berguna untuk ...", ["Mencegah dehidrasi dan menjaga keseimbangan cairan tubuh", "Menggantikan kebutuhan pemanasan", "Menambah berat badan secara instan", "Menghilangkan fungsi otot"], 0, "Cairan yang cukup membantu mencegah dehidrasi akibat keringat saat beraktivitas fisik."]
+          ["PJ8-01", "Sepak Bola", "basic", "Teknik mengoper bola jarak pendek dengan akurasi baik dalam sepak bola umumnya menggunakan ...", [
+            "Kaki bagian dalam untuk kontrol",
+            "Tumit belakang saat bola bergulir",
+            "Ujung jari kaki dengan sentuhan keras",
+            "Siku lengan saat berada di lapangan"
+          ], 0, "Kaki bagian dalam memberikan bidang sentuh luas dan kontrol arah yang stabil."],
+          ["PJ8-02", "Bola Voli", "basic", "Pukulan awal untuk memulai permainan bola voli dari belakang garis lapangan disebut ...", [
+            "Servis memulai permainan",
+            "Blok membendung serangan",
+            "Smash pukulan menukik tajam",
+            "Dig menahan bola rendah"
+          ], 0, "Permainan bola voli dimulai dengan pukulan servis."],
+          ["PJ8-03", "Bola Basket", "basic", "Operan bola basket setinggi dada menggunakan kedua tangan ke arah dada rekan setim disebut ...", [
+            "Chest pass operan setinggi dada",
+            "Bounce pass operan memantul lantai",
+            "Overhead pass operan dari atas kepala",
+            "Lay-up tembakan dekat ring"
+          ], 0, "Chest pass adalah operan dada yang cepat dan terarah."],
+          ["PJ8-04", "Bulu Tangkis", "basic", "Pukulan keras menukik tajam ke bawah dalam bulu tangkis yang bertujuan mematikan lawan disebut ...", [
+            "Smash serangan menukik tajam",
+            "Servis pendek di dekat net",
+            "Netting tipis di depan jaring",
+            "Lob tinggi melambung ke belakang"
+          ], 0, "Smash adalah pukulan menyerang dengan arah menukik tajam."],
+          ["PJ8-05", "Jalan Cepat dan Lari", "basic", "Perbedaan mendasar antara jalan cepat dan lari terletak pada ...", [
+            "Kontak kaki tetap terjaga dan lutut tumpu lurus saat menapak",
+            "Jalan cepat memperbolehkan fase melayang dengan kedua kaki",
+            "Lari dilakukan tanpa mengayunkan lengan sama sekali",
+            "Jalan cepat tidak memiliki aturan ayunan langkah"
+          ], 0, "Pada jalan cepat tidak boleh terjadi fase melayang yang terlihat mata dan tumpuan kaki harus lurus."],
+          ["PJ8-06", "Pencak Silat", "expert", "Dalam pencak silat, pesilat menggunakan kuda-kuda rendah saat bertahan menghadapi dorongan lawan. Fungsi utama posisi tersebut adalah ...", [
+            "Merendahkan titik pusat gravitasi agar keseimbangan lebih stabil",
+            "Mempercepat lari meninggalkan area pertandingan",
+            "Membuat tubuh kaku sehingga mudah dijatuhkan",
+            "Menggantikan kebutuhan melakukan tangkisan atau elakan"
+          ], 0, "Menurunkan pusat gravitasi memperkuat tumpuan dan kestabilan kuda-kuda."],
+          ["PJ8-07", "Kebugaran Jasmani", "expert", "Seorang siswa ingin meningkatkan daya tahan otot perut dan kekuatan otot lengan secara terukur. Program latihan yang paling tepat adalah ...", [
+            "Melakukan sit-up dan push-up bertahap sesuai kemampuan dengan teknik benar",
+            "Berlari sprint jarak pendek satu kali tanpa pemanasan",
+            "Duduk diam dalam waktu lama setelah makan besar",
+            "Melakukan peregangan pasif satu detik saja"
+          ], 0, "Sit-up dan push-up yang teratur dan bertahap melatih daya tahan serta kekuatan otot."],
+          ["PJ8-08", "Senam Lantai", "expert", "Saat melakukan guling depan (roll depan) di atas matras, kesalahan yang dapat menyebabkan cedera pada leher adalah ...", [
+            "Menumpukan berat badan pada puncak kepala atau ubun-ubun, bukan tengkuk",
+            "Menundukkan dagu ke dada sebelum berguling ke depan",
+            "Menekuk kedua lutut dan merapatkan tangan di matras",
+            "Melakukan gerakan di atas matras yang tebal dan rata"
+          ], 0, "Pada guling depan, tumpuan yang tepat adalah tengkuk (bukan ubun-ubun) agar leher aman."],
+          ["PJ8-09", "Aktivitas Gerak Berirama", "expert", "Mengapa kesesuaian gerak langkah kaki dan ayunan lengan dengan ketukan musik penting dalam aktivitas gerak berirama?", [
+            "Menjaga ritme, koordinasi tubuh, serta keindahan rangkaian gerak",
+            "Mempercepat kelelahan otot agar latihan segera selesai",
+            "Membuat gerakan tiap anggota kelompok saling bertabrakan",
+            "Menghilangkan fungsi pemanasan sebelum gerak inti"
+          ], 0, "Keselarasan gerak dengan irama melatih koordinasi dan keteraturan gerak."],
+          ["PJ8-10", "Kesehatan dan Keselamatan", "expert", "Ketika berolahraga di bawah terik matahari, seorang teman mulai merasa pusing, lemas, dan keringat berlebih. Langkah pertolongan pertama yang tepat adalah ...", [
+            "Menghentikan aktivitas, memindahkan ke tempat teduh, memberi minum air, dan melapor guru",
+            "Memaksanya melanjutkan lari hingga garis akhir agar terbiasa",
+            "Menyuruhnya langsung mandi air es secara mendadak",
+            "Membiarkannya sendirian di lapangan terbuka"
+          ], 0, "Mengistirahatkan di tempat sejuk, mencukupi cairan, dan melapor ke guru/petugas adalah langkah aman."]
         ],
         IPS8: [
-          ["IP8-S1", "Letak Geografis dan Iklim", "Letak geografis Indonesia yang berada di antara dua benua (Asia dan Australia) serta dua samudra (Hindia dan Pasifik) berpengaruh pada ...", ["Iklim muson tropis, jalur perdagangan internasional, dan keragaman budaya", "Tidak adanya musim hujan dan kemarau", "Seluruh wilayah tertutup salju abadi", "Terhentinya angin darat dan angin laut"], 0, "Posisi silang Indonesia memengaruhi musim, perdagangan, dan interaksi budaya."],
-          ["IP8-S2", "Keragaman Sosial Budaya", "Salah satu faktor yang mendorong terciptanya keragaman suku dan budaya di Indonesia adalah ...", ["Kondisi geografis kepulauan dan sejarah interaksi antarbangsa", "Kesamaan bentuk rumah adat di seluruh provinsi", "Tidak adanya perbedaan bahasa daerah", "Penutupan jalur pelayaran sejak dahulu"], 0, "Bentuk kepulauan dan sejarah interaksi melahirkan kekayaan budaya daerah."],
-          ["IP8-S3", "Mobilitas Sosial", "Perpindahan status sosial seseorang atau kelompok ke tingkat yang lebih tinggi disebut mobilitas sosial ...", ["Vertikal naik (social climbing)", "Vertikal turun (social sinking)", "Horizontal", "Antargenerasi menurun"], 0, "Mobilitas vertikal naik terjadi ketika status/kedudukan meningkat."],
-          ["IP8-S4", "Kegiatan Ekonomi", "Kegiatan menyalurkan barang dan jasa dari produsen kepada konsumen disebut ...", ["Distribusi", "Produksi", "Konsumsi", "Eksplorasi"], 0, "Produksi menghasilkan barang/jasa, distribusi menyalurkannya, dan konsumsi memanfaatkannya."],
-          ["IP8-S5", "Pelaku Ekonomi", "Rumah tangga konsumen (RTK) berperan dalam kegiatan ekonomi dengan cara ...", ["Menyediakan faktor produksi (tenaga kerja, modal, tanah, kewirausahaan) dan mengonsumsi barang/jasa", "Hanya mencetak uang kertas negara", "Membuat undang-undang dasar", "Mengatur lalu lintas laut internasional"], 0, "RTK menyediakan faktor produksi sekaligus membeli/mengonsumsi barang dan jasa."],
-          ["IP8-S6", "Perdagangan Antardaerah dan Antarnegara", "Kegiatan menjual barang atau jasa dari dalam negeri ke luar negeri disebut ...", ["Ekspor", "Impor", "Barter", "Subsidi"], 0, "Ekspor adalah pengiriman barang/jasa ke luar negeri."],
-          ["IP8-S7", "Perubahan Masyarakat Masa Kolonial", "Kebijakan tanam paksa (Cultuurstelsel) pada masa kolonial Belanda memberikan dampak berat bagi rakyat berupa ...", ["Penderitaan, gagal panen pangan, dan kemiskinan yang meluas", "Kesejahteraan merata bagi seluruh petani", "Penghapusan seluruh pajak tanah", "Kemerdekaan penuh pada tahun itu juga"], 0, "Tanam paksa memaksa petani menanam komoditas ekspor sehingga merugikan rakyat."],
-          ["IP8-S8", "Pergerakan Nasional", "Organisasi pergerakan nasional yang didirikan pada 20 Mei 1908 oleh dr. Sutomo dan para pelajar STOVIA adalah ...", ["Budi Utomo", "Indische Partij", "Sarekat Islam", "Perhimpunan Indonesia"], 0, "Budi Utomo berdiri pada 20 Mei 1908."],
-          ["IP8-S9", "Kemerdekaan Indonesia", "Peristiwa Rengasdengklok pada 16 Agustus 1945 terjadi karena adanya perbedaan pendapat mengenai ...", ["Waktu pelaksanaan proklamasi kemerdekaan Indonesia", "Warna bendera kebangsaan", "Bentuk mata uang negara", "Lokasi ibu kota provinsi"], 0, "Golongan muda ingin proklamasi segera dilaksanakan, sedangkan golongan tua menghendaki kesepakatan matang."],
-          ["IP8-S10", "Kerja Sama ASEAN", "ASEAN didirikan pada tanggal 8 Agustus 1967 melalui ...", ["Deklarasi Bangkok", "Perjanjian Linggarjati", "Konferensi Meja Bundar", "Piagam Jakarta"], 0, "ASEAN berdiri pada 8 Agustus 1967 berdasarkan Deklarasi Bangkok."]
+          ["IP8-S1", "Letak Geografis dan Iklim", "basic", "Letak geografis Indonesia yang berada di antara dua benua (Asia dan Australia) serta dua samudra (Hindia dan Pasifik) berpengaruh pada ...", [
+            "Iklim muson tropis, jalur pelayaran, dan keragaman",
+            "Tidak adanya musim hujan maupun kemarau",
+            "Seluruh wilayah tertutup salju sepanjang tahun",
+            "Terhentinya angin darat dan angin laut"
+          ], 0, "Posisi silang Indonesia memengaruhi musim, perdagangan, dan interaksi budaya."],
+          ["IP8-S2", "Keragaman Sosial Budaya", "basic", "Salah satu faktor yang mendorong terciptanya keragaman suku dan budaya di Indonesia adalah ...", [
+            "Kondisi kepulauan dan sejarah interaksi bangsa",
+            "Kesamaan bentuk rumah adat di tiap daerah",
+            "Tidak adanya perbedaan bahasa di daerah",
+            "Penutupan jalur pelayaran sejak masa lalu"
+          ], 0, "Bentuk kepulauan dan sejarah interaksi melahirkan kekayaan budaya daerah."],
+          ["IP8-S3", "Mobilitas Sosial", "basic", "Perpindahan status sosial seseorang atau kelompok ke tingkat yang lebih tinggi disebut mobilitas sosial ...", [
+            "Vertikal naik (social climbing)",
+            "Vertikal turun (social sinking)",
+            "Horizontal antarkelompok setara",
+            "Antargenerasi mengalami penurunan"
+          ], 0, "Mobilitas vertikal naik terjadi ketika status/kedudukan meningkat."],
+          ["IP8-S4", "Kegiatan Ekonomi", "basic", "Kegiatan menyalurkan barang dan jasa dari produsen kepada konsumen disebut ...", [
+            "Distribusi penyaluran barang dan jasa",
+            "Produksi menghasilkan barang atau jasa",
+            "Konsumsi memakai barang atau jasa",
+            "Eksplorasi pencarian sumber daya alam"
+          ], 0, "Produksi menghasilkan barang/jasa, distribusi menyalurkannya, dan konsumsi memanfaatkannya."],
+          ["IP8-S5", "Pelaku Ekonomi", "basic", "Rumah tangga konsumen (RTK) berperan dalam kegiatan ekonomi dengan cara ...", [
+            "Menyediakan faktor produksi dan mengonsumsi",
+            "Hanya mencetak uang kertas resmi negara",
+            "Menyusun undang-undang dasar negara",
+            "Mengatur jalur pelayaran internasional"
+          ], 0, "RTK menyediakan faktor produksi sekaligus membeli/mengonsumsi barang dan jasa."],
+          ["IP8-S6", "Perdagangan Antardaerah dan Antarnegara", "expert", "Suatu daerah memiliki keunggulan komparatif pada hasil perkebunan, sedangkan daerah lain unggul pada hasil perikanan. Manfaat utama perdagangan antardaerah tersebut adalah ...", [
+            "Saling memenuhi kebutuhan yang tidak diproduksi sendiri dan memperluas pasar",
+            "Membuat seluruh daerah menghentikan produksi lokalnya",
+            "Menghilangkan kebutuhan akan sarana transportasi dan distribusi",
+            "Menyamakan harga seluruh barang tanpa memperhitungkan biaya"
+          ], 0, "Perdagangan antardaerah memudahkan pemenuhan kebutuhan dan memperluas pemasaran."],
+          ["IP8-S7", "Perubahan Masyarakat Masa Kolonial", "expert", "Kebijakan tanam paksa (Cultuurstelsel) pada masa kolonial Belanda memberikan dampak berat bagi rakyat Indonesia karena ...", [
+            "Sebagian besar lahan pertanian difokuskan pada tanaman ekspor hingga pangan tertekan",
+            "Petani bebas menentukan jenis tanaman dan menjualnya dengan harga tertinggi",
+            "Seluruh beban pajak tanah dihapuskan oleh pemerintah kolonial",
+            "Hasil panen rakyat meningkat pesat tanpa beban kerja tambahan"
+          ], 0, "Tanam paksa memaksa petani menanam komoditas ekspor sehingga merugikan rakyat."],
+          ["IP8-S8", "Pergerakan Nasional", "expert", "Perubahan pola perlawanan bangsa Indonesia dari perjuangan fisik kedaerahan ke pergerakan nasional pada awal abad ke-20 dipengaruhi oleh ...", [
+            "Perluasan pendidikan dan tumbuhnya kesadaran persatuan sebagai satu bangsa",
+            "Berkurangnya jumlah penduduk di seluruh kepulauan Nusantara",
+            "Berakhirnya seluruh aturan pemerintahan kolonial di daerah",
+            "Hilangnya perbedaan bahasa antarpulau secara otomatis"
+          ], 0, "Pendidikan dan kesadaran kebangsaan mendorong organisasi pergerakan modern."],
+          ["IP8-S9", "Kemerdekaan Indonesia", "expert", "Makna peristiwa Rengasdengklok pada 16 Agustus 1945 bagi proses proklamasi kemerdekaan adalah ...", [
+            "Mempercepat kesepakatan pelaksanaan proklamasi kemerdekaan di Jakarta",
+            "Menunda proklamasi kemerdekaan hingga setelah perundingan luar negeri",
+            "Mengalihkan pusat pemerintahan ke luar negeri pada tahun 1945",
+            "Membubarkan panitia persiapan kemerdekaan secara permanen"
+          ], 0, "Peristiwa Rengasdengklok mempertemukan pandangan golongan muda dan tua untuk segera memproklamasikan kemerdekaan."],
+          ["IP8-S10", "Kerja Sama ASEAN", "expert", "Dalam bidang ekonomi dan sosial budaya, kerja sama antarnegara anggota ASEAN bertujuan untuk ...", [
+            "Meningkatkan pertumbuhan ekonomi, kemajuan sosial, dan stabilitas kawasan",
+            "Membatasi seluruh pertukaran pelajar dan budaya antarnegara tetangga",
+            "Menyeragamkan sistem pemerintahan seluruh negara anggota",
+            "Menghapuskan kerja sama perdagangan di Asia Tenggara"
+          ], 0, "ASEAN mendorong pertumbuhan ekonomi, kemajuan sosial, pengembangan budaya, dan perdamaian kawasan."]
         ],
         TIK8: [
-          ["TK8-01", "Berpikir Komputasional", "Memecah masalah besar dan kompleks menjadi bagian-bagian kecil yang lebih mudah dikelola disebut ...", ["Dekomposisi", "Abstraksi", "Algoritma", "Debugging"], 0, "Dekomposisi memecah persoalan besar menjadi submasalah yang lebih sederhana."],
-          ["TK8-02", "Abstraksi dan Algoritma", "Menyaring informasi yang tidak relevan agar fokus pada inti masalah disebut abstraksi, sedangkan urutan langkah penyelesaian masalah disebut ...", ["Algoritma", "Hardware", "Browser", "Spreadsheet"], 0, "Algoritma adalah langkah-langkah logis dan terurut untuk menyelesaikan masalah."],
-          ["TK8-03", "Perangkat Keras (Hardware)", "Perangkat berikut yang termasuk perangkat masukan (input device) pada komputer adalah ...", ["Keyboard dan mouse", "Monitor dan printer", "Speaker dan proyektor", "CPU dan RAM"], 0, "Keyboard dan mouse memasukkan data atau perintah ke sistem komputer."],
-          ["TK8-04", "Sistem Operasi dan File", "Ekstensi file yang umum digunakan untuk dokumen teks atau halaman web statis berturut-turut adalah ...", [".docx / .pdf dan .html", ".mp3 / .wav dan .avi", ".png / .jpg dan .exe", ".zip / .rar dan .iso"], 0, ".html digunakan untuk halaman web, sedangkan .docx/.pdf umum untuk dokumen."],
-          ["TK8-05", "Jaringan Komputer dan Internet", "Perangkat jaringan yang berfungsi menghubungkan beberapa perangkat dan meneruskan paket data antarjaringan adalah ...", ["Router / switch", "Webcam", "Scanner", "Stylus"], 0, "Router dan switch mengelola dan mengarahkan lalu lintas data dalam jaringan."],
-          ["TK8-06", "Pengolah Angka (Spreadsheet)", "Pada aplikasi spreadsheet, rumus untuk menjumlahkan nilai dari sel A1 sampai A10 adalah ...", ["=SUM(A1:A10)", "=AVERAGE(A1:A10)", "=MAX(A1:A10)", "=COUNT(A1:A10)"], 0, "=SUM(A1:A10) menjumlahkan seluruh nilai dalam rentang sel A1 hingga A10."],
-          ["TK8-07", "Keamanan Digital", "Ciri kata sandi (password) yang kuat untuk melindungi akun belajar online adalah ...", ["Mengombinasikan huruf besar, huruf kecil, angka, dan simbol serta tidak dibagikan ke orang lain", "Menggunakan tanggal lahir atau nama panggilan sendiri", "Sama untuk semua akun penting", "Ditulis terbuka di tempat umum"], 0, "Kombinasi karakter yang kompleks dan kerahasiaan akun meningkatkan keamanan digital."],
-          ["TK8-08", "Etika Berinternet (Netiquette)", "Sikap yang tepat saat berkomunikasi di ruang kelas digital atau media sosial adalah ...", ["Menjaga kesopanan, memeriksa kebenaran informasi, dan menghargai karya orang lain", "Menyebarkan tautan mencurigakan atau hoaks", "Menulis komentar kasar kepada teman", "Mengambil karya orang lain tanpa izin"], 0, "Etika digital menuntut sopan santun, tanggung jawab, dan literasi informasi."],
-          ["TK8-09", "Jejak Digital", "Jejak digital yang kita tinggalkan di internet bersifat ...", ["Sulit dihapus sepenuhnya dan dapat memengaruhi reputasi kita di masa depan", "Selalu hilang otomatis setiap 1 menit", "Hanya terlihat oleh pembuat perangkat", "Tidak berkaitan dengan aktivitas daring"], 0, "Informasi yang sudah diunggah daring dapat tersalin atau tersimpan sehingga perlu bijak."],
-          ["TK8-10", "Pemanfaatan TIK untuk Belajar", "Contoh pemanfaatan TIK yang positif bagi siswa SMP Xaverius 1 Jambi adalah ...", ["Mencari referensi belajar terpercaya, membuat presentasi rapi, dan berkolaborasi daring dengan tertib", "Menggunakan gawai hingga larut malam dan melupakan waktu belajar/istirahat", "Mengakses situs berbahaya", "Menyalin tugas tanpa memahami isinya"], 0, "TIK membantu memperluas wawasan dan produktivitas belajar bila digunakan secara seimbang."]
+          ["TK8-01", "Berpikir Komputasional", "basic", "Memecah masalah besar dan kompleks menjadi bagian-bagian kecil yang lebih mudah dikelola disebut ...", [
+            "Dekomposisi memecah masalah besar",
+            "Abstraksi menyaring informasi inti",
+            "Algoritma urutan langkah sistematis",
+            "Debugging mencari kesalahan kode"
+          ], 0, "Dekomposisi memecah persoalan besar menjadi submasalah yang lebih sederhana."],
+          ["TK8-02", "Abstraksi dan Algoritma", "basic", "Menyaring informasi yang tidak relevan agar fokus pada inti masalah disebut abstraksi, sedangkan urutan langkah penyelesaian masalah disebut ...", [
+            "Algoritma langkah penyelesaian",
+            "Hardware komponen fisik komputer",
+            "Browser peramban halaman web",
+            "Spreadsheet lembar kerja angka"
+          ], 0, "Algoritma adalah langkah-langkah logis dan terurut untuk menyelesaikan masalah."],
+          ["TK8-03", "Perangkat Keras (Hardware)", "basic", "Perangkat berikut yang termasuk perangkat masukan (input device) pada komputer adalah ...", [
+            "Keyboard dan mouse perangkat input",
+            "Monitor dan printer perangkat output",
+            "Speaker dan proyektor penampil",
+            "CPU dan RAM pemroses memori"
+          ], 0, "Keyboard dan mouse memasukkan data atau perintah ke sistem komputer."],
+          ["TK8-04", "Sistem Operasi dan File", "basic", "Ekstensi file yang umum digunakan untuk dokumen teks atau halaman web statis berturut-turut adalah ...", [
+            ".docx / .pdf dan .html",
+            ".mp3 / .wav dan .avi",
+            ".png / .jpg dan .exe",
+            ".zip / .rar dan .iso"
+          ], 0, ".html digunakan untuk halaman web, sedangkan .docx/.pdf umum untuk dokumen."],
+          ["TK8-05", "Jaringan Komputer dan Internet", "basic", "Perangkat jaringan yang berfungsi menghubungkan beberapa perangkat dan meneruskan paket data antarjaringan adalah ...", [
+            "Router / switch pengatur jaringan",
+            "Webcam perekam gambar video",
+            "Scanner pemindai dokumen fisik",
+            "Stylus pena sentuh layar"
+          ], 0, "Router dan switch mengelola dan mengarahkan lalu lintas data dalam jaringan."],
+          ["TK8-06", "Pengolah Angka (Spreadsheet)", "expert", "Pada aplikasi spreadsheet, sel B2 berisi nilai 80, sel C2 berisi nilai 90, dan sel D2 berisi nilai 70. Rumus yang tepat untuk menghitung rata-rata ketiga nilai tersebut adalah ...", [
+            "=AVERAGE(B2:D2)",
+            "=COUNT(B2:D2)",
+            "=MAX(B2:D2)",
+            "=IF(B2:D2)"
+          ], 0, "=AVERAGE(B2:D2) menghitung nilai rata-rata dari rentang sel B2 sampai D2."],
+          ["TK8-07", "Keamanan Digital", "expert", "Mengapa penggunaan autentikasi dua langkah (2FA) dan kata sandi unik pada akun belajar penting diterapkan?", [
+            "Menambah lapisan perlindungan agar akun tidak mudah diambil alih meski kata sandi bocor",
+            "Mempercepat koneksi internet rumah secara langsung",
+            "Menghapus kebutuhan menyimpan file tugas di perangkat",
+            "Menampilkan kata sandi asli kepada semua anggota kelas"
+          ], 0, "2FA memberikan lapisan keamanan tambahan saat login dari perangkat baru."],
+          ["TK8-08", "Etika Berinternet (Netiquette)", "expert", "Saat mengutip informasi dari artikel daring untuk tugas kelompok, tindakan yang paling tepat sesuai etika digital adalah ...", [
+            "Menyalin inti gagasan dengan bahasa sendiri dan mencantumkan sumber rujukannya",
+            "Mengaku seluruh tulisan orang lain sebagai karya sendiri tanpa menyebut sumber",
+            "Mengubah makna isi kutipan agar sesuai opini pribadi tanpa dasar",
+            "Menghapus nama penulis asli pada dokumen tugas"
+          ], 0, "Menghargai hak cipta dan kejujuran akademik dilakukan dengan mencantumkan sumber rujukan."],
+          ["TK8-09", "Jejak Digital", "expert", "Mengapa siswa perlu berhati-hati sebelum mengunggah foto, komentar, atau lokasi pribadi ke media sosial?", [
+            "Jejak digital dapat tersimpan, disalin ulang, dan berdampak jangka panjang",
+            "Unggahan di internet otomatis terhapus dalam hitungan detik",
+            "Jejak digital hanya memengaruhi kapasitas penyimpanan baterai",
+            "Informasi publik tidak pernah dibaca oleh pihak lain"
+          ], 0, "Jejak digital bersifat relatif permanen dan dapat memengaruhi reputasi pengguna."],
+          ["TK8-10", "Pemanfaatan TIK untuk Belajar", "expert", "Strategi penggunaan gawai dan internet yang paling seimbang bagi pelajar SMP selama masa persiapan SAS 1 adalah ...", [
+            "Menjadwalkan waktu belajar fokus, mematikan notifikasi yang mengganggu, dan cukup istirahat",
+            "Belajar sambil membuka banyak hiburan daring tanpa batas waktu",
+            "Mengurangi waktu tidur secara drastis setiap malam menjelang ujian",
+            "Mengandalkan pencarian instan tanpa memahami konsep dasar"
+          ], 0, "Pengelolaan waktu belajar, fokus, dan istirahat yang cukup mendukung performa akademik."]
         ]
       };
 
@@ -926,11 +1431,54 @@
         return JSON.parse(jsonStr);
       }
 
+      function balanceOptionLengths(opts) {
+        const cleaned = opts.map(function (o) { return String(o || "").trim(); });
+        let maxLen = 0;
+        for (let i = 0; i < cleaned.length; i++) {
+          if (cleaned[i].length > maxLen) maxLen = cleaned[i].length;
+        }
+        const targetLen = Math.max(24, maxLen);
+        const pads = [
+          " dalam konteks materi",
+          " pada situasi terkait",
+          " sesuai konsep bahasan",
+          " dalam penerapan nyata"
+        ];
+        return cleaned.map(function (text, idx) {
+          let out = text;
+          let pIdx = idx;
+          while (out.length < targetLen) {
+            const add = pads[pIdx % pads.length];
+            pIdx += 1;
+            if (out.length + add.length <= targetLen + 6) {
+              out += add;
+            } else {
+              const need = Math.max(0, targetLen - out.length);
+              const words = add.trim().split(" ");
+              let appended = false;
+              for (let w = 0; w < words.length; w++) {
+                const candidate = out + (out.endsWith(" ") ? "" : " ") + words[w];
+                if (candidate.length <= targetLen + 4) {
+                  out = candidate;
+                  appended = true;
+                }
+              }
+              if (!appended) {
+                out += " ".repeat(Math.min(4, need));
+              }
+              break;
+            }
+          }
+          return out.trim();
+        });
+      }
+
       function toValidFourOptionQuestion(raw, idx, subjectCode) {
         try {
           const code = String(subjectCode || "K8");
           let id = code + "-" + (idx + 1);
           let unit = "Materi Kelas 8";
+          let level = idx % 2 === 1 ? "expert" : "basic";
           let prompt = "";
           let rawOpts = [];
           let ansIdx = 0;
@@ -939,13 +1487,15 @@
           if (Array.isArray(raw)) {
             id = String(raw[0] || id).trim();
             unit = String(raw[1] || unit).trim();
-            prompt = String(raw[2] || "").trim();
-            rawOpts = Array.isArray(raw[3]) ? raw[3].map(function (o) { return String(o || "").trim(); }) : [];
-            ansIdx = Number(raw[4]);
-            explanation = String(raw[5] || explanation).trim();
+            level = raw[2] === "expert" ? "expert" : "basic";
+            prompt = String(raw[3] || "").trim();
+            rawOpts = Array.isArray(raw[4]) ? raw[4].map(function (o) { return String(o || "").trim(); }) : [];
+            ansIdx = Number(raw[5]);
+            explanation = String(raw[6] || explanation).trim();
           } else if (raw && typeof raw === "object") {
             id = String(raw.id || id).trim();
             unit = String(raw.unit || unit).trim();
+            level = raw.level === "expert" ? "expert" : "basic";
             prompt = String(raw.q || "").trim();
             rawOpts = Array.isArray(raw.opts) ? raw.opts.map(function (o) { return String(o || "").trim(); }) : [];
             ansIdx = Number(raw.ans);
@@ -972,12 +1522,13 @@
               cleanOpts.push(candidate + " (" + cleanOpts.length + ")");
             }
           }
-          const finalOpts = cleanOpts.slice(0, 4);
+          const finalOpts = balanceOptionLengths(cleanOpts.slice(0, 4));
           const safeAns = Number.isInteger(ansIdx) && ansIdx >= 0 && ansIdx < finalOpts.length ? ansIdx : 0;
 
           return {
             id: id,
             unit: unit,
+            level: level,
             q: prompt,
             opts: finalOpts,
             ans: safeAns,
@@ -1164,6 +1715,61 @@
         return out;
       }
 
+      function readExpertStats(subjectCode) {
+        const key = STORAGE_KEYS.EXPERT_STATS_PREFIX + subjectCode;
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : {};
+        } catch (err) {
+          return {};
+        }
+      }
+
+      function writeExpertStats(subjectCode, statsObj) {
+        const key = STORAGE_KEYS.EXPERT_STATS_PREFIX + subjectCode;
+        try {
+          localStorage.setItem(key, JSON.stringify(statsObj));
+        } catch (err) {}
+      }
+
+      function recordExpertOutcome(subjectCode, questionId, isRight) {
+        const stats = readExpertStats(subjectCode);
+        const cur = stats[questionId] || { seen: 0, wrong: 0, right: 0, lastSeen: 0 };
+        stats[questionId] = {
+          seen: (Number(cur.seen) || 0) + 1,
+          wrong: (Number(cur.wrong) || 0) + (isRight ? 0 : 1),
+          right: (Number(cur.right) || 0) + (isRight ? 1 : 0),
+          lastSeen: Date.now()
+        };
+        writeExpertStats(subjectCode, stats);
+      }
+
+      function rotateExpertPool(expertPool, recentIds, statsObj, countNeeded) {
+        const now = Date.now();
+        const ranked = expertPool.slice().sort(function (a, b) {
+          const sa = statsObj[a.id] || { seen: 0, wrong: 0, right: 0, lastSeen: 0 };
+          const sb = statsObj[b.id] || { seen: 0, wrong: 0, right: 0, lastSeen: 0 };
+          const recentA = recentIds.indexOf(a.id) !== -1 ? 1 : 0;
+          const recentB = recentIds.indexOf(b.id) !== -1 ? 1 : 0;
+
+          // Prioritas rotasi expert: soal yang baru saja muncul ditempatkan belakangan,
+          // kemudian diprioritaskan berdasarkan jumlah salah terbanyak, frekuensi tampil paling sedikit, dan jeda waktu terlama
+          if (recentA !== recentB) return recentA - recentB;
+          const wrongDiff = (Number(sb.wrong) || 0) - (Number(sa.wrong) || 0);
+          if (wrongDiff !== 0) return wrongDiff;
+          const seenDiff = (Number(sa.seen) || 0) - (Number(sb.seen) || 0);
+          if (seenDiff !== 0) return seenDiff;
+          const ageA = sa.lastSeen ? now - sa.lastSeen : 9e12;
+          const ageB = sb.lastSeen ? now - sb.lastSeen : 9e12;
+          if (ageA !== ageB) return ageB - ageA;
+          return Math.random() - 0.5;
+        });
+
+        return ranked.slice(0, countNeeded);
+      }
+
+      // Komposisi tiap sesi 10 soal: 5 soal sulit (level === "expert") + 5 soal dasar/menengah (level === "basic")
+      // dengan sistem rotasi soal expert
       function buildSessionQuestions(subjectCode) {
         ensureAllBanksReady();
         const cleanSubject = SUBJECT_MAP[subjectCode] ? subjectCode : "AGAMA8";
@@ -1178,20 +1784,38 @@
           recentIds = [];
         }
 
-        const freshPool = pool.filter(function (q) {
+        const expertCandidates = pool.filter(function (q) { return q.level === "expert"; });
+        const basicCandidates = pool.filter(function (q) { return q.level !== "expert"; });
+        const expertStats = readExpertStats(cleanSubject);
+
+        const pickedExpert = rotateExpertPool(expertCandidates, recentIds, expertStats, 5);
+
+        const freshBasic = basicCandidates.filter(function (q) {
           return recentIds.indexOf(q.id) === -1;
         });
-        const olderPool = pool.filter(function (q) {
+        const olderBasic = basicCandidates.filter(function (q) {
           return recentIds.indexOf(q.id) !== -1;
         });
 
-        let picked = [];
-        if (freshPool.length >= 10) {
-          picked = shuffleList(freshPool).slice(0, 10);
+        let pickedBasic = [];
+        if (freshBasic.length >= 5) {
+          pickedBasic = shuffleList(freshBasic).slice(0, 5);
         } else {
-          picked = shuffleList(freshPool).concat(shuffleList(olderPool)).slice(0, 10);
-          recentIds = [];
+          pickedBasic = shuffleList(freshBasic).concat(shuffleList(olderBasic)).slice(0, 5);
         }
+
+        let picked = pickedExpert.concat(pickedBasic);
+        if (picked.length < 10) {
+          const usedIds = picked.map(function (q) { return q.id; });
+          const remaining = shuffleList(pool.filter(function (q) {
+            return usedIds.indexOf(q.id) === -1;
+          }));
+          picked = picked.concat(remaining).slice(0, 10);
+        } else {
+          picked = picked.slice(0, 10);
+        }
+
+        picked = shuffleList(picked);
 
         try {
           const nextRecent = recentIds.concat(picked.map(function (q) { return q.id; })).slice(-Math.max(5, pool.length - 5));
@@ -1207,6 +1831,7 @@
           return {
             id: item.id,
             unit: item.unit,
+            level: item.level,
             q: item.q,
             opts: shuffledOpts.map(function (o) { return o.text; }),
             ans: rightIndex >= 0 ? rightIndex : 0,
@@ -1307,6 +1932,8 @@
           } else {
             appState.wrong += 1;
           }
+
+          recordExpertOutcome(appState.subject, q.id, isRight);
 
           const optsBox = byId("optionsContainer");
           if (optsBox) {
