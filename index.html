@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/png" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT_ujR5CDpNE37gKTJlr7HnEsasiOzh68vOLDtkyAuVHg&s=10" />
-  <title>BELAJAR PRAKTIS V.1.1 — PERCAYA DIRI UJIAN DENGAN LATIHAN SOAL</title>
+  <title>BELAJAR PRAKTIS V.1.2 — PERCAYA DIRI UJIAN DENGAN LATIHAN SOAL</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1833,44 +1833,8 @@
       }
 
       function balanceOptionLengths(opts) {
-        const cleaned = opts.map(function (o) { return String(o || "").trim(); });
-        let maxLen = 0;
-        for (let i = 0; i < cleaned.length; i++) {
-          if (cleaned[i].length > maxLen) maxLen = cleaned[i].length;
-        }
-        const targetLen = Math.max(24, maxLen);
-        const pads = [
-          " dalam konteks materi",
-          " pada situasi terkait",
-          " sesuai konsep bahasan",
-          " dalam penerapan nyata"
-        ];
-        return cleaned.map(function (text, idx) {
-          let out = text;
-          let pIdx = idx;
-          while (out.length < targetLen) {
-            const add = pads[pIdx % pads.length];
-            pIdx += 1;
-            if (out.length + add.length <= targetLen + 6) {
-              out += add;
-            } else {
-              const need = Math.max(0, targetLen - out.length);
-              const words = add.trim().split(" ");
-              let appended = false;
-              for (let w = 0; w < words.length; w++) {
-                const candidate = out + (out.endsWith(" ") ? "" : " ") + words[w];
-                if (candidate.length <= targetLen + 4) {
-                  out = candidate;
-                  appended = true;
-                }
-              }
-              if (!appended) {
-                out += " ".repeat(Math.min(4, need));
-              }
-              break;
-            }
-          }
-          return out.trim();
+        return (Array.isArray(opts) ? opts : []).map(function (o) {
+          return String(o || "").replace(/\s+/g, " ").trim();
         });
       }
 
@@ -1889,27 +1853,27 @@
             id = String(raw[0] || id).trim();
             unit = String(raw[1] || unit).trim();
             level = raw[2] === "expert" ? "expert" : "basic";
-            prompt = String(raw[3] || "").trim();
-            rawOpts = Array.isArray(raw[4]) ? raw[4].map(function (o) { return String(o || "").trim(); }) : [];
+            prompt = String(raw[3] || "").replace(/\s+/g, " ").trim();
+            rawOpts = Array.isArray(raw[4]) ? raw[4].map(function (o) { return String(o || "").replace(/\s+/g, " ").trim(); }) : [];
             ansIdx = Number(raw[5]);
-            explanation = String(raw[6] || explanation).trim();
+            explanation = String(raw[6] || explanation).replace(/\s+/g, " ").trim();
           } else if (raw && typeof raw === "object") {
             id = String(raw.id || id).trim();
             unit = String(raw.unit || unit).trim();
             level = raw.level === "expert" ? "expert" : "basic";
-            prompt = String(raw.q || "").trim();
-            rawOpts = Array.isArray(raw.opts) ? raw.opts.map(function (o) { return String(o || "").trim(); }) : [];
+            prompt = String(raw.q || "").replace(/\s+/g, " ").trim();
+            rawOpts = Array.isArray(raw.opts) ? raw.opts.map(function (o) { return String(o || "").replace(/\s+/g, " ").trim(); }) : [];
             ansIdx = Number(raw.ans);
-            explanation = String(raw.exp || explanation).trim();
+            explanation = String(raw.exp || explanation).replace(/\s+/g, " ").trim();
           }
 
           if (!prompt) return null;
 
           const fillers = [
-            "Pilihan konsep lain di luar materi yang dimaksud",
-            "Pernyataan yang tidak sesuai dengan pokok bahasan",
-            "Bentuk uraian yang berbeda dari konteks soal",
-            "Keterangan tambahan di luar materi pelajaran"
+            "Pilihan konsep lain di luar materi yang dimaksud.",
+            "Pernyataan yang tidak sesuai dengan pokok bahasan.",
+            "Bentuk uraian yang berbeda dari konteks soal.",
+            "Keterangan tambahan di luar materi pelajaran."
           ];
 
           const cleanOpts = rawOpts.filter(function (o) { return o.length > 0; });
